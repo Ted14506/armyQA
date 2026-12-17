@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="google" content="notranslate">
-  <title>陸軍步兵訓練指揮部 士官長正規班「兵科準則問答題」線上刷題</title>
+  <title>陸軍步兵訓練指揮部 士官長正規班「兵科準則問答題」線上刷題與題庫總覽</title>
   <!-- 載入 Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- 載入 Google Fonts: Inter 與 Noto Sans TC -->
@@ -39,23 +39,16 @@
     }
   </script>
   <style>
+    html { scroll-behavior: smooth; }
     body {
       background-color: #f4f2ec;
       background-image: radial-gradient(#d5cebc 0.75px, transparent 0.75px);
       background-size: 16px 16px;
       -webkit-tap-highlight-color: transparent;
     }
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #b5b0a1;
-      border-radius: 9999px;
-    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #b5b0a1; border-radius: 9999px; }
     .cloze-chip {
       display: inline-flex;
       align-items: center;
@@ -75,9 +68,7 @@
       border: 1.5px dashed #f59e0b;
       box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
     }
-    .cloze-hidden:active {
-      transform: scale(0.96);
-    }
+    .cloze-hidden:active { transform: scale(0.96); }
     .cloze-revealed {
       background-color: #fef3c7;
       color: #92400e;
@@ -90,7 +81,7 @@
   <!-- 頂部軍事風格橫幅與控制面板 -->
   <header class="bg-olive-950 text-white shadow-xl border-b-2 border-amber-500/80 sticky top-0 z-30">
     <div class="max-w-3xl mx-auto px-3.5 py-3 sm:px-5 sm:py-3.5">
-      <!-- 單位與標題列 -->
+      <!-- 單位與標題列（已移除單題大卡切換鈕，固定全覽列表） -->
       <div class="flex items-center justify-between gap-2 mb-2.5">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-olive-800 border border-amber-400/50 flex items-center justify-center shrink-0 shadow-inner">
@@ -104,7 +95,7 @@
                 陸軍步兵訓練指揮部
               </span>
               <span class="text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded bg-olive-800 text-olive-100 border border-olive-700">
-                50題完整收錄
+                50題全覽列表版
               </span>
             </div>
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white mt-0.5">
@@ -113,65 +104,61 @@
           </div>
         </div>
 
-        <!-- 檢視切換：單題專注 / 全覽列表 -->
-        <button onclick="toggleViewMode()" id="btn-view-toggle" class="px-2.5 py-1.5 rounded-lg bg-olive-800 hover:bg-olive-700 border border-olive-600 text-xs font-bold text-amber-300 shrink-0 transition-all">
-          <span id="view-toggle-text">切換全覽模式</span>
+        <button onclick="openSummaryModal()" class="px-2.5 py-1.5 rounded-lg bg-olive-800 hover:bg-olive-700 border border-olive-600 text-[11px] sm:text-xs font-bold text-olive-100 shrink-0 transition-all">
+          已熟 <span id="stat-mastered" class="text-emerald-400 font-black">0</span>｜待練 <span id="stat-review" class="text-rose-400 font-black">0</span>
         </button>
       </div>
 
-      <!-- 刷題模式切換分頁：翻卡自我評量 vs 關鍵字挖空練習 -->
-      <div class="grid grid-cols-2 gap-1.5 bg-olive-900 p-1 rounded-xl border border-olive-800 mb-2">
-        <button onclick="setStudyMode('flashcard')" id="mode-flashcard" class="py-1.5 px-2.5 rounded-lg text-xs sm:text-sm font-black transition-all flex items-center justify-center gap-1.5">
-          <span>🃏 翻卡自我評量</span>
+      <!-- 模式切換分頁：題庫總覽 / 翻卡自評 / 關鍵字挖空 -->
+      <div class="grid grid-cols-3 gap-1.5 bg-olive-900 p-1 rounded-xl border border-olive-800 mb-2">
+        <button onclick="setStudyMode('overview')" id="mode-overview" class="py-1.5 px-2 rounded-lg text-xs sm:text-sm font-black transition-all flex items-center justify-center gap-1">
+          <span>📖 題庫總覽</span>
         </button>
-        <button onclick="setStudyMode('cloze')" id="mode-cloze" class="py-1.5 px-2.5 rounded-lg text-xs sm:text-sm font-black transition-all flex items-center justify-center gap-1.5">
-          <span>✍️ 關鍵字挖空練習</span>
+        <button onclick="setStudyMode('flashcard')" id="mode-flashcard" class="py-1.5 px-2 rounded-lg text-xs sm:text-sm font-black transition-all flex items-center justify-center gap-1">
+          <span>🃏 翻卡自評</span>
         </button>
-      </div>
-
-      <!-- 範圍與難度篩選按鈕列 -->
-      <div class="flex items-center gap-1 overflow-x-auto pb-1 mb-1.5 no-scrollbar">
-        <button onclick="setFilter('all')" id="filter-all" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap transition-all">
-          全部(50)
-        </button>
-        <button onclick="setFilter('易')" id="filter-易" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap transition-all">
-          易(30)
-        </button>
-        <button onclick="setFilter('中')" id="filter-中" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap transition-all">
-          中(15)
-        </button>
-        <button onclick="setFilter('難')" id="filter-難" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap transition-all">
-          難(5)
-        </button>
-        <button onclick="setFilter('wrong')" id="filter-wrong" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1">
-          <span>🔥 錯題集訓</span>
-          <span id="wrong-badge-count" class="px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[10px] font-black">0</span>
+        <button onclick="setStudyMode('cloze')" id="mode-cloze" class="py-1.5 px-2 rounded-lg text-xs sm:text-sm font-black transition-all flex items-center justify-center gap-1">
+          <span>✍️ 挖空練習</span>
         </button>
       </div>
 
-      <!-- 抽題數量選擇 + 狀態統計列 -->
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-olive-800/80">
-        <!-- 抽題數量 -->
-        <div class="flex items-center gap-1">
-          <button onclick="setDrawCount(10)" id="draw-10" class="draw-btn px-2 py-1 rounded-md text-[11px] font-bold transition-all">10題</button>
-          <button onclick="setDrawCount(20)" id="draw-20" class="draw-btn px-2 py-1 rounded-md text-[11px] font-bold transition-all">20題</button>
-          <button onclick="setDrawCount(30)" id="draw-30" class="draw-btn px-2 py-1 rounded-md text-[11px] font-bold transition-all">30題</button>
-          <button onclick="setDrawCount('all')" id="draw-all" class="draw-btn px-2 py-1 rounded-md text-[11px] font-bold transition-all">全測</button>
+      <!-- 範圍與難度篩選列（僅在刷題模式顯示） -->
+      <div id="quiz-controls-wrapper">
+        <div class="flex items-center gap-1 overflow-x-auto pb-1 mb-1.5">
+          <button onclick="setFilter('all')" id="filter-all" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap transition-all">
+            全部(50)
+          </button>
+          <button onclick="setFilter('易')" id="filter-易" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap transition-all">
+            易(30)
+          </button>
+          <button onclick="setFilter('中')" id="filter-中" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap transition-all">
+            中(15)
+          </button>
+          <button onclick="setFilter('難')" id="filter-難" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap transition-all">
+            難(5)
+          </button>
+          <button onclick="setFilter('wrong')" id="filter-wrong" class="filter-btn px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1">
+            <span>🔥 錯題集訓</span>
+            <span id="wrong-badge-count" class="px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[10px] font-black">0</span>
+          </button>
         </div>
 
-        <!-- 進度統計與操作按鈕 -->
-        <div class="flex items-center gap-1.5">
-          <button onclick="openSummaryModal()" class="px-2 py-1 rounded-md bg-olive-900 border border-olive-700 text-[11px] font-bold text-olive-100 hover:border-amber-400/50 transition-all">
-            已熟 <span id="stat-mastered" class="text-emerald-400 font-black">0</span>｜待練 <span id="stat-review" class="text-rose-400 font-black">0</span>
-          </button>
-          <button onclick="reshuffleDeck()" title="重新隨機抽題" class="p-1.5 rounded-lg bg-olive-800 hover:bg-olive-700 text-emerald-300 border border-emerald-500/30 transition-all">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-            </svg>
-          </button>
-          <button onclick="shareApp()" title="分享同袍" class="px-2 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-olive-950 text-[11px] font-extrabold shadow transition-all">
-            分享
-          </button>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-olive-800/80">
+          <div class="flex items-center gap-1">
+            <button onclick="setDrawCount(10)" id="draw-10" class="draw-btn px-2 py-1 rounded-md text-[11px] font-bold transition-all">10題</button>
+            <button onclick="setDrawCount(20)" id="draw-20" class="draw-btn px-2 py-1 rounded-md text-[11px] font-bold transition-all">20題</button>
+            <button onclick="setDrawCount(30)" id="draw-30" class="draw-btn px-2 py-1 rounded-md text-[11px] font-bold transition-all">30題</button>
+            <button onclick="setDrawCount('all')" id="draw-all" class="draw-btn px-2 py-1 rounded-md text-[11px] font-bold transition-all">全測</button>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button onclick="reshuffleDeck()" title="重新隨機抽題" class="px-2 py-1 rounded-lg bg-olive-800 hover:bg-olive-700 text-emerald-300 border border-emerald-500/30 text-[11px] font-bold flex items-center gap-1 transition-all">
+              <span>↻ 洗牌</span>
+            </button>
+            <button onclick="shareApp()" title="分享同袍" class="px-2 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-olive-950 text-[11px] font-extrabold shadow transition-all">
+              分享
+            </button>
+          </div>
         </div>
       </div>
 
@@ -185,67 +172,67 @@
   <!-- 主內容區 -->
   <main class="flex-1 max-w-3xl w-full mx-auto px-3.5 py-4 sm:px-5 sm:py-5 flex flex-col gap-4">
 
-    <!-- 題號跳轉抽屜列（單題與全覽模式皆可快速跳題） -->
-    <section class="bg-white/95 backdrop-blur rounded-2xl shadow-sm border border-sand-300 p-3">
+    <!-- 📖 題庫總覽專區（含：武器裝備統整重點 & 1~50題完整速讀） -->
+    <section id="overview-container" class="hidden space-y-4 pb-8">
+      <!-- 子切換列 + 搜尋框 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-sand-300 p-3.5 space-y-3">
+        <div class="grid grid-cols-2 gap-1.5 bg-sand-100 p-1 rounded-xl border border-sand-300">
+          <button onclick="setOverviewTab('grouped')" id="ov-tab-grouped" class="py-2 px-3 rounded-lg text-xs sm:text-sm font-black transition-all">
+            🎯 同武器＆教範統整重點
+          </button>
+          <button onclick="setOverviewTab('all50')" id="ov-tab-all50" class="py-2 px-3 rounded-lg text-xs sm:text-sm font-black transition-all">
+            📋 1～50 題完整總覽
+          </button>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <input
+            type="text"
+            id="overview-search"
+            oninput="renderOverview()"
+            placeholder="🔍 搜尋武器名稱、題號或關鍵字（例：XT112、M1A2T、防禦）..."
+            class="flex-1 px-3.5 py-2 rounded-xl bg-sand-100 border border-sand-300 focus:border-olive-700 focus:bg-white focus:outline-none text-xs sm:text-sm font-medium"
+          />
+          <button onclick="setStudyMode('flashcard')" class="px-4 py-2 rounded-xl bg-olive-900 hover:bg-olive-800 text-amber-300 font-extrabold text-xs sm:text-sm shadow shrink-0 transition-all">
+            熟讀完成 → 開始測驗
+          </button>
+        </div>
+      </div>
+
+      <!-- 動態渲染總覽內容 -->
+      <div id="overview-content" class="space-y-4"></div>
+    </section>
+
+    <!-- 刷題模式：題號導覽列 -->
+    <section id="quiz-nav-section" class="bg-white/95 backdrop-blur rounded-2xl shadow-sm border border-sand-300 p-3">
       <div class="flex items-center justify-between mb-1.5">
         <span class="text-xs font-bold text-olive-800 flex items-center gap-1.5">
           <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-          本輪題號導覽（<span id="deck-position-text">第 1 / 50 題</span>）
+          本輪全覽題號導覽（共 <span id="deck-count-text">50</span> 題，點擊快速跳轉）
         </span>
         <button onclick="openSummaryModal()" class="text-[11px] font-bold text-olive-700 hover:text-amber-700 underline">
           查看學習統計總結
         </button>
       </div>
-      <div id="nav-grid" class="grid grid-cols-10 sm:grid-cols-15 gap-1 max-h-28 overflow-y-auto pr-0.5">
-        <!-- 動態產生題號小方塊 -->
-      </div>
+      <div id="nav-grid" class="grid grid-cols-10 sm:grid-cols-15 gap-1 max-h-28 overflow-y-auto pr-0.5"></div>
     </section>
 
-    <!-- 單題專注大字卡容器 -->
-    <section id="single-card-view" class="flex-1 flex flex-col">
-      <div id="active-card-container" class="flex-1 flex flex-col">
-        <!-- 動態渲染目前題目卡片 -->
-      </div>
-
-      <!-- 單題模式底部上下題導航列 -->
-      <div class="grid grid-cols-2 gap-3 mt-4 pb-4">
-        <button onclick="prevCard()" id="btn-prev-card" class="py-3 px-4 rounded-xl bg-white hover:bg-sand-100 active:bg-sand-200 border-2 border-sand-300 text-olive-900 font-extrabold text-sm sm:text-base shadow-sm transition-all flex items-center justify-center gap-1.5 disabled:opacity-40">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
-          </svg>
-          <span>上一題</span>
-        </button>
-        <button onclick="nextCard()" id="btn-next-card" class="py-3 px-4 rounded-xl bg-olive-900 hover:bg-olive-800 active:bg-olive-950 border-2 border-olive-800 text-amber-300 font-extrabold text-sm sm:text-base shadow transition-all flex items-center justify-center gap-1.5">
-          <span id="btn-next-text">下一題</span>
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
-          </svg>
-        </button>
-      </div>
-    </section>
-
-    <!-- 全覽列表模式容器 -->
-    <section id="list-view-container" class="hidden space-y-4 pb-8">
-      <!-- 動態渲染全部題目卡片 -->
-    </section>
+    <!-- 刷題模式：固定全覽列表容器 -->
+    <section id="list-view-container" class="space-y-4 pb-10"></section>
 
   </main>
 
   <!-- 學習統計與錯題集訓彈窗 -->
   <div id="summary-modal" class="fixed inset-0 z-50 hidden bg-olive-950/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full border-2 border-amber-400 shadow-2xl overflow-hidden animate-fade-in">
+    <div class="bg-white rounded-2xl max-w-md w-full border-2 border-amber-400 shadow-2xl overflow-hidden">
       <div class="bg-olive-900 text-white px-5 py-4 flex items-center justify-between">
         <div>
           <span class="text-[11px] font-bold text-amber-400 tracking-wider uppercase">戰鬥力與背誦盤點</span>
           <h2 class="text-lg font-extrabold mt-0.5">問答題學習統計總結</h2>
         </div>
-        <button onclick="closeSummaryModal()" class="w-8 h-8 rounded-lg bg-olive-800 hover:bg-olive-700 text-slate-300 flex items-center justify-center font-bold">
-          ✕
-        </button>
+        <button onclick="closeSummaryModal()" class="w-8 h-8 rounded-lg bg-olive-800 hover:bg-olive-700 text-slate-300 flex items-center justify-center font-bold">✕</button>
       </div>
-
       <div class="p-5 space-y-4">
-        <!-- 全題庫 50 題總掌握度 -->
         <div class="grid grid-cols-3 gap-2.5 text-center">
           <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
             <div class="text-xs font-bold text-emerald-700">✅ 完全背出</div>
@@ -260,7 +247,6 @@
             <div class="text-2xl font-black text-rose-600 mt-1" id="modal-wrong">0</div>
           </div>
         </div>
-
         <div class="bg-sand-100 rounded-xl p-3.5 border border-sand-300 text-xs text-slate-700 space-y-1">
           <div class="flex justify-between font-bold">
             <span>全題庫總題數：</span>
@@ -270,22 +256,14 @@
             <span>尚未評量題數：</span>
             <span id="modal-unrated">50 題</span>
           </div>
-          <p class="text-[11px] text-slate-500 pt-1 border-t border-sand-300">
-            系統已自動將您的熟練度與錯題紀錄儲存在本機瀏覽器中，下次開啟可繼續複習。
-          </p>
         </div>
-
         <div class="space-y-2 pt-1">
-          <button onclick="startWrongDrillFromModal()" class="w-full py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-sm shadow-md transition-all flex items-center justify-center gap-1.5">
-            <span>🔥 一鍵針對不熟／漏掉題目開始錯題集訓</span>
+          <button onclick="startWrongDrillFromModal()" class="w-full py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-sm shadow-md transition-all">
+            🔥 一鍵針對不熟／漏掉題目開始錯題集訓
           </button>
           <div class="grid grid-cols-2 gap-2">
-            <button onclick="resetAllProgress()" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-all">
-              清除所有學習紀錄
-            </button>
-            <button onclick="closeSummaryModal()" class="py-2.5 px-3 rounded-xl bg-olive-900 hover:bg-olive-800 text-amber-300 font-bold text-xs transition-all">
-              繼續刷題
-            </button>
+            <button onclick="resetAllProgress()" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-all">清除所有學習紀錄</button>
+            <button onclick="closeSummaryModal()" class="py-2.5 px-3 rounded-xl bg-olive-900 hover:bg-olive-800 text-amber-300 font-bold text-xs transition-all">繼續刷題</button>
           </div>
         </div>
       </div>
@@ -304,521 +282,217 @@
 
   <script>
     // =========================================================================
-    // 完整 50 題問答題題庫（含難度、教範出處、提示、標準答案條列、核心關鍵字）
+    // 完整 50 題問答題題庫（已校正第 7、30、47 題用詞與單位）
     // =========================================================================
     const QA_BANK = [
       // ==================== 易：30 題 ====================
-      {
-        id: 1,
-        diff: "易",
-        source: "武器裝備諸元",
-        hint: "共 4 種射擊模式",
-        question: "XT112 步槍射擊模式區分哪幾種？",
-        answers: ["1. 單發", "2. 2連發", "3. 全自動", "4. 保險"],
-        keywords: ["單發", "2連發", "全自動", "保險"]
-      },
-      {
-        id: 2,
-        diff: "易",
-        source: "武器裝備諸元",
-        hint: "共 3 種光學裝備",
-        question: "XT112 步槍可搭配哪幾種光學裝備？",
-        answers: ["1. 光學瞄準鏡", "2. 內紅點瞄準鏡", "3. 雷射指示器"],
-        keywords: ["光學瞄準鏡", "內紅點瞄準鏡", "雷射指示器"]
-      },
-      {
-        id: 3,
-        diff: "易",
-        source: "武器裝備諸元",
-        hint: "區分機械與光學（2 項數值）",
-        question: "XT112 步槍之有效射程？",
-        answers: ["1. 機械瞄準具 400 公尺", "2. 光學瞄準鏡 600 公尺"],
-        keywords: ["機械瞄準具", "400 公尺", "光學瞄準鏡", "600 公尺"]
-      },
-      {
-        id: 4,
-        diff: "易",
-        source: "武器裝備諸元",
-        hint: "區分對空與對地（2 項數值）",
-        question: "CM34 機砲戰鬥車的主要武器 MK-44 型 30 公厘鏈砲有效射程：對空與對地為幾公尺？",
-        answers: ["1. 對空 1500 公尺", "2. 對地 3000 公尺"],
-        keywords: ["1500 公尺", "3000 公尺"]
-      },
-      {
-        id: 5,
-        diff: "易",
-        source: "武器裝備諸元",
-        hint: "單一射程數值",
-        question: "CM34 機砲戰鬥車的次要武器 T74V 型 7.62 公厘同軸機槍有效射程為幾公尺？",
-        answers: ["1200 公尺"],
-        keywords: ["1200 公尺"]
-      },
-      {
-        id: 6,
-        diff: "易",
-        source: "武器裝備諸元",
-        hint: "射程區間數值",
-        question: "M1A2T 戰車主砲有效射程？",
-        answers: ["2500-3000 公尺"],
-        keywords: ["2500-3000 公尺"]
-      },
-      {
-        id: 7,
-        diff: "易",
-        source: "武器裝備諸元",
-        hint: "共 2 種口徑機槍",
-        question: "M1A2T 戰車副武器？",
-        answers: ["1. 7.62 公厘機槍", "2. 50 機槍"],
-        keywords: ["7.62 公厘機槍", "50 機槍"]
-      },
-      {
-        id: 8,
-        diff: "易",
-        source: "無人機諸元",
-        hint: "導控距離（公里）＋ 飛行高度（公尺）",
-        question: "微型無人機最大導控距離與飛行高度為何？",
-        answers: ["5 公里、5000 公尺"],
-        keywords: ["5 公里", "5000 公尺"]
-      },
-      {
-        id: 9,
-        diff: "易",
-        source: "武器裝備諸元",
-        hint: "穿甲厚度（公分＋材質）＋ 射程（公尺）",
-        question: "紅隼火箭彈穿甲厚度及射程為何？",
-        answers: ["1. 穿甲厚度：40 公分低碳鋼", "2. 射程：400 公尺"],
-        keywords: ["40 公分", "低碳鋼", "400 公尺"]
-      },
-      {
-        id: 10,
-        diff: "易",
-        source: "無人機諸元",
-        hint: "共 2 大機種（含括號分類）",
-        question: "無人機的機種區分為何？",
-        answers: ["1. 定翼", "2. 旋翼(單軸、多軸)"],
-        keywords: ["定翼", "旋翼", "單軸", "多軸"]
-      },
-      {
-        id: 11,
-        diff: "易",
-        source: "無人機諸元",
-        hint: "導控距離（公里）＋ 飛行高度（公尺）",
-        question: "目獲型無人機最大導控距離與飛行高度為何？",
-        answers: ["20 公里、1000 公尺"],
-        keywords: ["20 公里", "1000 公尺"]
-      },
-      {
-        id: 12,
-        diff: "易",
-        source: "無人機諸元",
-        hint: "導控距離（公里）＋ 飛行高度（公尺）",
-        question: "戰術型無人機最大導控距離與飛行高度為何？",
-        answers: ["30 公里、1500 公尺"],
-        keywords: ["30 公里", "1500 公尺"]
-      },
-      {
-        id: 13,
-        diff: "易",
-        source: "無人機諸元",
-        hint: "導控距離（公里）＋ 飛行高度（公尺）",
-        question: "攻擊型(反裝甲)無人機最大導控距離與飛行高度為何？",
-        answers: ["25 公里、5000 公尺"],
-        keywords: ["25 公里", "5000 公尺"]
-      },
-      {
-        id: 14,
-        diff: "易",
-        source: "無人機諸元",
-        hint: "導控距離（公里）＋ 飛行高度（公尺）",
-        question: "攻擊型(人員殺傷)無人機最大導控距離與飛行高度為何？",
-        answers: ["8 公里、5000 公尺"],
-        keywords: ["8 公里", "5000 公尺"]
-      },
-      {
-        id: 15,
-        diff: "易",
-        source: "武器裝備諸元",
-        hint: "口徑數值（公釐）",
-        question: "M1A2T 戰車主砲口徑【M1A2T120 公厘火砲全履帶戰車】",
-        answers: ["120 公釐"],
-        keywords: ["120 公釐"]
-      },
-      {
-        id: 16,
-        diff: "易",
-        source: "武器裝備諸元",
-        hint: "穿甲厚度區間（毫米）",
-        question: "M1A2T 戰車砲射擊穿甲厚度？",
-        answers: ["600-700 毫米"],
-        keywords: ["600-700 毫米"]
-      },
-      {
-        id: 17,
-        diff: "易",
-        source: "武器裝備諸元",
-        hint: "裝甲類型 ＋ 抗穿甲數值",
-        question: "M1A2T 戰車防護力？",
-        answers: ["複合式裝甲，抗穿甲能力 850 公厘"],
-        keywords: ["複合式裝甲", "850 公厘"]
-      },
-      {
-        id: 18,
-        diff: "易",
-        source: "武器裝備諸元",
-        hint: "最大射高數值（公尺）",
-        question: "人攜式刺針飛彈最大射高為何？",
-        answers: ["3800 公尺"],
-        keywords: ["3800 公尺"]
-      },
-      {
-        id: 19,
-        diff: "易",
-        source: "武器裝備諸元",
-        hint: "速度數值（馬赫）",
-        question: "人攜式刺針飛彈最大速度為何？",
-        answers: ["2.2 馬赫"],
-        keywords: ["2.2 馬赫"]
-      },
-      {
-        id: 20,
-        diff: "易",
-        source: "陸軍步兵連、排作戰教範",
-        hint: "正面距離區間（公尺）",
-        question: "步兵排攻擊正面為何？",
-        answers: ["通常為 250-500 公尺"],
-        keywords: ["250-500 公尺"]
-      },
-      {
-        id: 21,
-        diff: "易",
-        source: "陸軍步兵連、排作戰教範",
-        hint: "共 3 個攻擊階段",
-        question: "攻擊階段區分為何？",
-        answers: ["1. 攻擊準備", "2. 攻擊實施", "3. 戰場追擊"],
-        keywords: ["攻擊準備", "攻擊實施", "戰場追擊"]
-      },
-      {
-        id: 22,
-        diff: "易",
-        source: "陸軍步兵連、排作戰教範",
-        hint: "指揮掌握原則",
-        question: "戰鬥間連(排)長位置為何？",
-        answers: ["連(排)長位置應在能掌握全連(排)之地點。"],
-        keywords: ["掌握全連(排)"]
-      },
-      {
-        id: 23,
-        diff: "易",
-        source: "陸軍機械化步兵連作戰教範",
-        hint: "共 2 種戰力檢查",
-        question: "戰備檢查通常可分為幾種檢查？",
-        answers: ["1. 有形戰力", "2. 無形戰力"],
-        keywords: ["有形戰力", "無形戰力"]
-      },
-      {
-        id: 24,
-        diff: "易",
-        source: "陸軍步兵連、排作戰教範",
-        hint: "共 2 個防禦階段",
-        question: "防禦階段區分為何？",
-        answers: ["1. 防禦準備", "2. 防禦戰鬥"],
-        keywords: ["防禦準備", "防禦戰鬥"]
-      },
-      {
-        id: 25,
-        diff: "易",
-        source: "陸軍機械化步兵連作戰教範",
-        hint: "共 3 種搜索方式",
-        question: "搜索的方式？",
-        answers: ["1. 乘車", "2. 徒步", "3. 乘車暨徒步併用"],
-        keywords: ["乘車", "徒步", "乘車暨徒步併用"]
-      },
-      {
-        id: 26,
-        diff: "易",
-        source: "陸軍步兵連、排作戰教範",
-        hint: "共 3 項戰鬥區分",
-        question: "防禦戰鬥包括哪些？",
-        answers: ["1. 警戒地區戰鬥", "2. 主陣地帶戰鬥", "3. 預備隊戰鬥"],
-        keywords: ["警戒地區戰鬥", "主陣地帶戰鬥", "預備隊戰鬥"]
-      },
-      {
-        id: 27,
-        diff: "易",
-        source: "陸軍機械化步兵連作戰教範",
-        hint: "共 3 項警戒任務",
-        question: "機步連擔任上級之警戒部隊，其任務概可區分為？",
-        answers: ["1. 前衛", "2. 側衛", "3. 後衛"],
-        keywords: ["前衛", "側衛", "後衛"]
-      },
-      {
-        id: 28,
-        diff: "易",
-        source: "陸軍機械化步兵連作戰教範",
-        hint: "共 3 種縱隊編組",
-        question: "機步連通常為上級行軍部隊之一部，上級可區分哪幾種編組？",
-        answers: ["1. 右縱隊", "2. 中央縱隊", "3. 左縱隊"],
-        keywords: ["右縱隊", "中央縱隊", "左縱隊"]
-      },
-      {
-        id: 29,
-        diff: "易",
-        source: "陸軍機械化步兵連作戰教範",
-        hint: "共 2 種基本防禦方式",
-        question: "防禦基本方式？",
-        answers: ["1. 陣地防禦", "2. 機動防禦"],
-        keywords: ["陣地防禦", "機動防禦"]
-      },
-      {
-        id: 30,
-        diff: "易",
-        source: "陸軍步兵連、排作戰教範",
-        hint: "正面（公尺）＋ 縱深（尺）",
-        question: "步兵連防禦正面及縱深為何？",
-        answers: ["1. 正面：通常為 600-1200 公尺", "2. 縱深：約500-700尺"],
-        keywords: ["600-1200 公尺", "500-700尺"]
-      },
-
+      { id: 1, diff: "易", source: "武器裝備諸元", hint: "共 4 種射擊模式", question: "XT112 步槍射擊模式區分哪幾種？", answers: ["1. 單發", "2. 2連發", "3. 全自動", "4. 保險"], keywords: ["單發", "2連發", "全自動", "保險"] },
+      { id: 2, diff: "易", source: "武器裝備諸元", hint: "共 3 種光學裝備", question: "XT112 步槍可搭配哪幾種光學裝備？", answers: ["1. 光學瞄準鏡", "2. 內紅點瞄準鏡", "3. 雷射指示器"], keywords: ["光學瞄準鏡", "內紅點瞄準鏡", "雷射指示器"] },
+      { id: 3, diff: "易", source: "武器裝備諸元", hint: "區分機械與光學（2 項數值）", question: "XT112 步槍之有效射程？", answers: ["1. 機械瞄準具 400 公尺", "2. 光學瞄準鏡 600 公尺"], keywords: ["機械瞄準具", "400 公尺", "光學瞄準鏡", "600 公尺"] },
+      { id: 4, diff: "易", source: "武器裝備諸元", hint: "區分對空與對地（2 項數值）", question: "CM34 機砲戰鬥車的主要武器 MK-44 型 30 公厘鏈砲有效射程：對空與對地為幾公尺？", answers: ["1. 對空 1500 公尺", "2. 對地 3000 公尺"], keywords: ["1500 公尺", "3000 公尺"] },
+      { id: 5, diff: "易", source: "武器裝備諸元", hint: "單一射程數值", question: "CM34 機砲戰鬥車的次要武器 T74V 型 7.62 公厘同軸機槍有效射程為幾公尺？", answers: ["1200 公尺"], keywords: ["1200 公尺"] },
+      { id: 6, diff: "易", source: "武器裝備諸元", hint: "射程區間數值", question: "M1A2T 戰車主砲有效射程？", answers: ["2500-3000 公尺"], keywords: ["2500-3000 公尺"] },
+      { id: 7, diff: "易", source: "武器裝備諸元", hint: "共 2 種口徑機槍", question: "M1A2T 戰車副武器？", answers: ["1. 7.62 公厘機槍", "2. .50 機槍"], keywords: ["7.62 公厘機槍", ".50 機槍"] },
+      { id: 8, diff: "易", source: "無人機諸元", hint: "導控距離（公里）＋ 飛行高度（公尺）", question: "微型無人機最大導控距離與飛行高度為何？", answers: ["5 公里、5000 公尺"], keywords: ["5 公里", "5000 公尺"] },
+      { id: 9, diff: "易", source: "武器裝備諸元", hint: "穿甲厚度（公分＋材質）＋ 射程（公尺）", question: "紅隼火箭彈穿甲厚度及射程為何？", answers: ["1. 穿甲厚度：40 公分低碳鋼", "2. 射程：400 公尺"], keywords: ["40 公分", "低碳鋼", "400 公尺"] },
+      { id: 10, diff: "易", source: "無人機諸元", hint: "共 2 大機種（含括號分類）", question: "無人機的機種區分為何？", answers: ["1. 定翼", "2. 旋翼(單軸、多軸)"], keywords: ["定翼", "旋翼", "單軸", "多軸"] },
+      { id: 11, diff: "易", source: "無人機諸元", hint: "導控距離（公里）＋ 飛行高度（公尺）", question: "目獲型無人機最大導控距離與飛行高度為何？", answers: ["20 公里、1000 公尺"], keywords: ["20 公里", "1000 公尺"] },
+      { id: 12, diff: "易", source: "無人機諸元", hint: "導控距離（公里）＋ 飛行高度（公尺）", question: "戰術型無人機最大導控距離與飛行高度為何？", answers: ["30 公里、1500 公尺"], keywords: ["30 公里", "1500 公尺"] },
+      { id: 13, diff: "易", source: "無人機諸元", hint: "導控距離（公里）＋ 飛行高度（公尺）", question: "攻擊型(反裝甲)無人機最大導控距離與飛行高度為何？", answers: ["25 公里、5000 公尺"], keywords: ["25 公里", "5000 公尺"] },
+      { id: 14, diff: "易", source: "無人機諸元", hint: "導控距離（公里）＋ 飛行高度（公尺）", question: "攻擊型(人員殺傷)無人機最大導控距離與飛行高度為何？", answers: ["8 公里、5000 公尺"], keywords: ["8 公里", "5000 公尺"] },
+      { id: 15, diff: "易", source: "武器裝備諸元", hint: "口徑數值（公釐）", question: "M1A2T 戰車主砲口徑【M1A2T120 公厘火砲全履帶戰車】", answers: ["120 公釐"], keywords: ["120 公釐"] },
+      { id: 16, diff: "易", source: "武器裝備諸元", hint: "穿甲厚度區間（毫米）", question: "M1A2T 戰車砲射擊穿甲厚度？", answers: ["600-700 毫米"], keywords: ["600-700 毫米"] },
+      { id: 17, diff: "易", source: "武器裝備諸元", hint: "裝甲類型 ＋ 抗穿甲數值", question: "M1A2T 戰車防護力？", answers: ["複合式裝甲，抗穿甲能力 850 公厘"], keywords: ["複合式裝甲", "850 公厘"] },
+      { id: 18, diff: "易", source: "武器裝備諸元", hint: "最大射高數值（公尺）", question: "人攜式刺針飛彈最大射高為何？", answers: ["3800 公尺"], keywords: ["3800 公尺"] },
+      { id: 19, diff: "易", source: "武器裝備諸元", hint: "速度數值（馬赫）", question: "人攜式刺針飛彈最大速度為何？", answers: ["2.2 馬赫"], keywords: ["2.2 馬赫"] },
+      { id: 20, diff: "易", source: "陸軍步兵連、排作戰教範", hint: "正面距離區間（公尺）", question: "步兵排攻擊正面為何？", answers: ["通常為 250-500 公尺"], keywords: ["250-500 公尺"] },
+      { id: 21, diff: "易", source: "陸軍步兵連、排作戰教範", hint: "共 3 個攻擊階段", question: "攻擊階段區分為何？", answers: ["1. 攻擊準備", "2. 攻擊實施", "3. 戰場追擊"], keywords: ["攻擊準備", "攻擊實施", "戰場追擊"] },
+      { id: 22, diff: "易", source: "陸軍步兵連、排作戰教範", hint: "指揮掌握原則", question: "戰鬥間連(排)長位置為何？", answers: ["連(排)長位置應在能掌握全連(排)之地點。"], keywords: ["掌握全連(排)"] },
+      { id: 23, diff: "易", source: "陸軍機械化步兵連作戰教範", hint: "共 2 種戰力檢查", question: "戰備檢查通常可分為幾種檢查？", answers: ["1. 有形戰力", "2. 無形戰力"], keywords: ["有形戰力", "無形戰力"] },
+      { id: 24, diff: "易", source: "陸軍步兵連、排作戰教範", hint: "共 2 個防禦階段", question: "防禦階段區分為何？", answers: ["1. 防禦準備", "2. 防禦戰鬥"], keywords: ["防禦準備", "防禦戰鬥"] },
+      { id: 25, diff: "易", source: "陸軍機械化步兵連作戰教範", hint: "共 3 種搜索方式", question: "搜索的方式？", answers: ["1. 乘車", "2. 徒步", "3. 乘車暨徒步併用"], keywords: ["乘車", "徒步", "乘車暨徒步併用"] },
+      { id: 26, diff: "易", source: "陸軍步兵連、排作戰教範", hint: "共 3 項戰鬥區分", question: "防禦戰鬥包括哪些？", answers: ["1. 警戒地區戰鬥", "2. 主陣地帶戰鬥", "3. 預備隊戰鬥"], keywords: ["警戒地區戰鬥", "主陣地帶戰鬥", "預備隊戰鬥"] },
+      { id: 27, diff: "易", source: "陸軍機械化步兵連作戰教範", hint: "共 3 項警戒任務", question: "機步連擔任上級之警戒部隊，其任務概可區分為？", answers: ["1. 前衛", "2. 側衛", "3. 後衛"], keywords: ["前衛", "側衛", "後衛"] },
+      { id: 28, diff: "易", source: "陸軍機械化步兵連作戰教範", hint: "共 3 種縱隊編組", question: "機步連通常為上級行軍部隊之一部，上級可區分哪幾種編組？", answers: ["1. 右縱隊", "2. 中央縱隊", "3. 左縱隊"], keywords: ["右縱隊", "中央縱隊", "左縱隊"] },
+      { id: 29, diff: "易", source: "陸軍機械化步兵連作戰教範", hint: "共 2 種基本防禦方式", question: "防禦基本方式？", answers: ["1. 陣地防禦", "2. 機動防禦"], keywords: ["陣地防禦", "機動防禦"] },
+      { id: 30, diff: "易", source: "陸軍步兵連、排作戰教範", hint: "正面（公尺）＋ 縱深（公尺）", question: "步兵連防禦正面及縱深為何？", answers: ["1. 正面：通常為 600-1200 公尺", "2. 縱深：約 500-700 公尺"], keywords: ["600-1200 公尺", "500-700 公尺"] },
       // ==================== 中：15 題 ====================
-      {
-        id: 31,
-        diff: "中",
-        source: "反裝甲武器諸元",
-        hint: "區分 2A 直攻穿甲厚度 vs 2B 直攻與頂攻效能",
-        question: "托式 2A 型與托式 2B 增程型飛彈的穿甲能力為何？",
-        answers: [
-          "1. 托式 2A 型飛彈直攻，穿甲厚度為 102.5 公分",
-          "2. 托式 2B 增程型直攻僅能摧毀目標機動性，頂攻可穿透現今各國主戰戰車頂部裝甲"
-        ],
-        keywords: ["102.5 公分", "摧毀目標機動性", "頂攻", "頂部裝甲"]
-      },
-      {
-        id: 32,
-        diff: "中",
-        source: "陸軍步兵連、排作戰教範",
-        hint: "共 3 種基本戰鬥隊形",
-        question: "戰鬥隊形通常區分為何？",
-        answers: ["1. 戰鬥縱隊", "2. 戰鬥橫隊", "3. 三角隊形"],
-        keywords: ["戰鬥縱隊", "戰鬥橫隊", "三角隊形"]
-      },
-      {
-        id: 33,
-        diff: "中",
-        source: "陸軍步兵連、排作戰教範",
-        hint: "共 4 項動作要領",
-        question: "確實瞭解任務之動作要領為何？",
-        answers: ["1. 質疑", "2. 覆誦", "3. 協調", "4. 對錶"],
-        keywords: ["質疑", "覆誦", "協調", "對錶"]
-      },
-      {
-        id: 34,
-        diff: "中",
-        source: "陸軍機械化步兵連作戰教範",
-        hint: "共 3 大乘車戰鬥特性",
-        question: "機步連乘車戰鬥之特性為何？",
-        answers: ["1. 裝甲防護力", "2. 強大火力", "3. 機動力"],
-        keywords: ["裝甲防護力", "強大火力", "機動力"]
-      },
-      {
-        id: 35,
-        diff: "中",
-        source: "指管通情系統",
-        hint: "旅級、營級、武器載臺（3 層級系統）",
-        question: "銳指系統運用配賦層級為何？",
-        answers: [
-          "1. 旅級指揮所：戰術指管系統(ICS)",
-          "2. 營級指揮所：戰術指管系統(ICS)",
-          "3. 武器載臺：機動部隊管制平板(BFT)"
-        ],
-        keywords: ["戰術指管系統(ICS)", "機動部隊管制平板(BFT)"]
-      },
-      {
-        id: 36,
-        diff: "中",
-        source: "陸軍機械化步兵連作戰教範",
-        hint: "共 3 組受命幹部",
-        question: "連長下達命令時，應召集受命人員為何？",
-        answers: ["1. 輔導長、各排排長", "2. 配屬部隊長", "3. 副連長、士官督導長"],
-        keywords: ["輔導長、各排排長", "配屬部隊長", "副連長、士官督導長"]
-      },
-      {
-        id: 37,
-        diff: "中",
-        source: "陸軍機械化步兵連作戰教範",
-        hint: "共 3 種行軍隊形",
-        question: "機步連行軍隊形區分哪幾種？",
-        answers: ["1. 疏散隊形", "2. 密集隊形", "3. 滲透隊形"],
-        keywords: ["疏散隊形", "密集隊形", "滲透隊形"]
-      },
-      {
-        id: 38,
-        diff: "中",
-        source: "陸軍機械化步兵連作戰教範",
-        hint: "共 3 個防禦地區",
-        question: "防禦地區區分為何？",
-        answers: ["1. 警戒遲滯地區", "2. 拘束打擊地區(主陣地帶)", "3. 後方地區"],
-        keywords: ["警戒遲滯地區", "拘束打擊地區(主陣地帶)", "後方地區"]
-      },
-      {
-        id: 39,
-        diff: "中",
-        source: "陸軍機械化步兵連作戰教範",
-        hint: "共 4 個射擊階段（由遠至近）",
-        question: "防禦時之火力運用，通常區分哪接射擊階段？",
-        answers: ["1. 遠距離射擊", "2. 近距離射擊", "3. 防護射擊", "4. 陣地內射擊"],
-        keywords: ["遠距離射擊", "近距離射擊", "防護射擊", "陣地內射擊"]
-      },
-      {
-        id: 40,
-        diff: "中",
-        source: "陸軍機械化步兵連作戰教範",
-        hint: "經典命令五段格式",
-        question: "命令五段格式內容為何？",
-        answers: [
-          "依據命令五段格式下達命令：",
-          "1. 狀況",
-          "2. 任務",
-          "3. 執行",
-          "4. 勤務支援與政戰",
-          "5. 指揮與通信電子"
-        ],
-        keywords: ["狀況", "任務", "執行", "勤務支援與政戰", "指揮與通信電子"]
-      },
-      {
-        id: 41,
-        diff: "中",
-        source: "陸軍機械化步兵連作戰教範",
-        hint: "IPB 4 大分析步驟",
-        question: "依據戰場情報準備分析有哪些步驟？",
-        answers: ["1. 界定戰場空間", "2. 分析作戰地區", "3. 評估敵軍威脅", "4. 研判敵可能行動"],
-        keywords: ["界定戰場空間", "分析作戰地區", "評估敵軍威脅", "研判敵可能行動"]
-      },
-      {
-        id: 42,
-        diff: "中",
-        source: "陸軍機械化步兵連作戰教範",
-        hint: "共 6 項陣中要務",
-        question: "陣中六項要務為何？",
-        answers: ["1. 偵察", "2. 搜索", "3. 觀測", "4. 警戒", "5. 掩護", "6. 連絡"],
-        keywords: ["偵察", "搜索", "觀測", "警戒", "掩護", "連絡"]
-      },
-      {
-        id: 43,
-        diff: "中",
-        source: "陸軍機械化步兵連作戰教範",
-        hint: "共 4 種攻擊基本方式",
-        question: "攻擊基本方式？",
-        answers: ["1. 包圍", "2. 迂迴", "3. 突穿", "4. 正面攻擊"],
-        keywords: ["包圍", "迂迴", "突穿", "正面攻擊"]
-      },
-      {
-        id: 44,
-        diff: "中",
-        source: "陸軍步兵連、排作戰教範",
-        hint: "OCOKA 地形五大要素",
-        question: "地形五大要素區分為何？",
-        answers: ["1. 觀測與射擊", "2. 隱蔽與掩蔽", "3. 障礙", "4. 接近路線", "5. 地形要點"],
-        keywords: ["觀測與射擊", "隱蔽與掩蔽", "障礙", "接近路線", "地形要點"]
-      },
-      {
-        id: 45,
-        diff: "中",
-        source: "數位指管系統",
-        hint: "列舉 4 項英文縮寫與中文套件名",
-        question: "TAK 系統中可匯入哪些套件？請列舉 4 項",
-        answers: [
-          "1. UAS TOOL 無人機工具",
-          "2. VOICE 語音通話",
-          "3. TAK ICU 影像串流",
-          "4. VNS 地圖與導航"
-        ],
-        keywords: ["UAS TOOL", "無人機工具", "VOICE", "語音通話", "TAK ICU", "影像串流", "VNS", "地圖與導航"]
-      },
-
+      { id: 31, diff: "中", source: "反裝甲武器諸元", hint: "區分 2A 直攻穿甲厚度 vs 2B 直攻與頂攻效能", question: "托式 2A 型與托式 2B 增程型飛彈的穿甲能力為何？", answers: ["1. 托式 2A 型飛彈直攻，穿甲厚度為 102.5 公分", "2. 托式 2B 增程型直攻僅能摧毀目標機動性，頂攻可穿透現今各國主戰戰車頂部裝甲"], keywords: ["102.5 公分", "摧毀目標機動性", "頂攻", "頂部裝甲"] },
+      { id: 32, diff: "中", source: "陸軍步兵連、排作戰教範", hint: "共 3 種基本戰鬥隊形", question: "戰鬥隊形通常區分為何？", answers: ["1. 戰鬥縱隊", "2. 戰鬥橫隊", "3. 三角隊形"], keywords: ["戰鬥縱隊", "戰鬥橫隊", "三角隊形"] },
+      { id: 33, diff: "中", source: "陸軍步兵連、排作戰教範", hint: "共 4 項動作要領", question: "確實瞭解任務之動作要領為何？", answers: ["1. 質疑", "2. 覆誦", "3. 協調", "4. 對錶"], keywords: ["質疑", "覆誦", "協調", "對錶"] },
+      { id: 34, diff: "中", source: "陸軍機械化步兵連作戰教範", hint: "共 3 大乘車戰鬥特性", question: "機步連乘車戰鬥之特性為何？", answers: ["1. 裝甲防護力", "2. 強大火力", "3. 機動力"], keywords: ["裝甲防護力", "強大火力", "機動力"] },
+      { id: 35, diff: "中", source: "指管通情系統", hint: "旅級、營級、武器載臺（3 層級系統）", question: "銳指系統運用配賦層級為何？", answers: ["1. 旅級指揮所：戰術指管系統(ICS)", "2. 營級指揮所：戰術指管系統(ICS)", "3. 武器載臺：機動部隊管制平板(BFT)"], keywords: ["戰術指管系統(ICS)", "機動部隊管制平板(BFT)"] },
+      { id: 36, diff: "中", source: "陸軍機械化步兵連作戰教範", hint: "共 3 組受命幹部", question: "連長下達命令時，應召集受命人員為何？", answers: ["1. 輔導長、各排排長", "2. 配屬部隊長", "3. 副連長、士官督導長"], keywords: ["輔導長、各排排長", "配屬部隊長", "副連長、士官督導長"] },
+      { id: 37, diff: "中", source: "陸軍機械化步兵連作戰教範", hint: "共 3 種行軍隊形", question: "機步連行軍隊形區分哪幾種？", answers: ["1. 疏散隊形", "2. 密集隊形", "3. 滲透隊形"], keywords: ["疏散隊形", "密集隊形", "滲透隊形"] },
+      { id: 38, diff: "中", source: "陸軍機械化步兵連作戰教範", hint: "共 3 個防禦地區", question: "防禦地區區分為何？", answers: ["1. 警戒遲滯地區", "2. 拘束打擊地區(主陣地帶)", "3. 後方地區"], keywords: ["警戒遲滯地區", "拘束打擊地區(主陣地帶)", "後方地區"] },
+      { id: 39, diff: "中", source: "陸軍機械化步兵連作戰教範", hint: "共 4 個射擊階段（由遠至近）", question: "防禦時之火力運用，通常區分哪些射擊階段？", answers: ["1. 遠距離射擊", "2. 近距離射擊", "3. 防護射擊", "4. 陣地內射擊"], keywords: ["遠距離射擊", "近距離射擊", "防護射擊", "陣地內射擊"] },
+      { id: 40, diff: "中", source: "陸軍機械化步兵連作戰教範", hint: "經典命令五段格式", question: "命令五段格式內容為何？", answers: ["依據命令五段格式下達命令：", "1. 狀況", "2. 任務", "3. 執行", "4. 勤務支援與政戰", "5. 指揮與通信電子"], keywords: ["狀況", "任務", "執行", "勤務支援與政戰", "指揮與通信電子"] },
+      { id: 41, diff: "中", source: "陸軍機械化步兵連作戰教範", hint: "IPB 4 大分析步驟", question: "依據戰場情報準備分析有哪些步驟？", answers: ["1. 界定戰場空間", "2. 分析作戰地區", "3. 評估敵軍威脅", "4. 研判敵可能行動"], keywords: ["界定戰場空間", "分析作戰地區", "評估敵軍威脅", "研判敵可能行動"] },
+      { id: 42, diff: "中", source: "陸軍機械化步兵連作戰教範", hint: "共 6 項陣中要務", question: "陣中六項要務為何？", answers: ["1. 偵察", "2. 搜索", "3. 觀測", "4. 警戒", "5. 掩護", "6. 連絡"], keywords: ["偵察", "搜索", "觀測", "警戒", "掩護", "連絡"] },
+      { id: 43, diff: "中", source: "陸軍機械化步兵連作戰教範", hint: "共 4 種攻擊基本方式", question: "攻擊基本方式？", answers: ["1. 包圍", "2. 迂迴", "3. 突穿", "4. 正面攻擊"], keywords: ["包圍", "迂迴", "突穿", "正面攻擊"] },
+      { id: 44, diff: "中", source: "陸軍步兵連、排作戰教範", hint: "OCOKA 地形五大要素", question: "地形五大要素區分為何？", answers: ["1. 觀測與射擊", "2. 隱蔽與掩蔽", "3. 障礙", "4. 接近路線", "5. 地形要點"], keywords: ["觀測與射擊", "隱蔽與掩蔽", "障礙", "接近路線", "地形要點"] },
+      { id: 45, diff: "中", source: "數位指管系統", hint: "列舉 4 項英文縮寫與中文套件名", question: "TAK 系統中可匯入哪些套件？請列舉 4 項", answers: ["1. UAS TOOL 無人機工具", "2. VOICE 語音通話", "3. TAK ICU 影像串流", "4. VNS 地圖與導航"], keywords: ["UAS TOOL", "無人機工具", "VOICE", "語音通話", "TAK ICU", "影像串流", "VNS", "地圖與導航"] },
       // ==================== 難：5 題 ====================
+      { id: 46, diff: "難", source: "陸軍機械化步兵連作戰教範", hint: "比照命令五段格式（共 5 項）", question: "機步連行軍命令應包括事項？", answers: ["1. 狀況", "2. 任務", "3. 執行", "4. 勤務支援與政戰", "5. 指揮與通信電子"], keywords: ["狀況", "任務", "執行", "勤務支援與政戰", "指揮與通信電子"] },
+      { id: 47, diff: "難", source: "陸軍步兵連、排作戰教範", hint: "共 5 項防禦計畫要項", question: "防禦計畫應包括哪些事項？", answers: ["1. 防禦構想", "2. 兵力運用", "3. 火力運用", "4. 工事及阻絕設施", "5. 逆襲計畫"], keywords: ["防禦構想", "兵力運用", "火力運用", "工事及阻絕設施", "逆襲計畫"] },
+      { id: 48, diff: "難", source: "陸軍機械化步兵連作戰教範", hint: "4 大核心目的句型", question: "反情報目的為何？", answers: ["在防止或減低敵情報活動之效能，秘匿我軍企圖及行動，確保我部隊之安全與目的，並有助於奇襲之實施。"], keywords: ["防止或減低敵情報活動之效能", "秘匿我軍企圖及行動", "確保我部隊之安全與目的", "有助於奇襲之實施"] },
+      { id: 49, diff: "難", source: "數位指管系統", hint: "共 8 項基本功能", question: "TAK 部隊覺知應用套件主要基本功能為何？", answers: ["1. 主頁顯示", "2. 設定呼號", "3. 敵情標繪", "4. 圖資分享", "5. 戰鬥交談", "6. 即時路況", "7. 測繪工具", "8. 地理圍欄"], keywords: ["主頁顯示", "設定呼號", "敵情標繪", "圖資分享", "戰鬥交談", "即時路況", "測繪工具", "地理圍欄"] },
+      { id: 50, diff: "難", source: "指管通情系統", hint: "共 8 種戰術指管軟體", question: "銳指系統戰術指管軟體有哪 8 種？", answers: ["1. 數位地理圖資", "2. 作戰指揮管制", "3. 機動部隊管制", "4. 勤務支援管制", "5. 野戰防空指管", "6. 戰術空域通報", "7. 地面聯合火協", "8. 多重情資分研"], keywords: ["數位地理圖資", "作戰指揮管制", "機動部隊管制", "勤務支援管制", "野戰防空指管", "戰術空域通報", "地面聯合火協", "多重情資分研"] }
+    ];
+
+    // =========================================================================
+    // 武器與教範統整重點資料（每條皆標註對應題號）
+    // =========================================================================
+    const GROUPED_GUIDE = [
       {
-        id: 46,
-        diff: "難",
-        source: "陸軍機械化步兵連作戰教範",
-        hint: "比照命令五段格式（共 5 項）",
-        question: "機步連行軍命令應包括事項？",
-        answers: ["1. 狀況", "2. 任務", "3. 執行", "4. 勤務支援與政戰", "5. 指揮與通信電子"],
-        keywords: ["狀況", "任務", "執行", "勤務支援與政戰", "指揮與通信電子"]
+        category: "一、武器裝備類",
+        badge: "bg-amber-500 text-olive-950",
+        groups: [
+          {
+            title: "XT112 步槍",
+            items: [
+              { q: "第1題", text: "射擊模式：單發、2連發、全自動、保險" },
+              { q: "第2題", text: "可搭配光學裝備：光學瞄準鏡、內紅點瞄準鏡、雷射指示器" },
+              { q: "第3題", text: "有效射程：機械瞄準具 400 公尺、光學瞄準鏡 600 公尺" }
+            ]
+          },
+          {
+            title: "CM34 機砲戰鬥車",
+            items: [
+              { q: "第4題", text: "主要武器：MK-44 型 30 公厘鏈砲，有效射程對空 1500 公尺、對地 3000 公尺" },
+              { q: "第5題", text: "次要武器：T74V 型 7.62 公厘同軸機槍，有效射程 1200 公尺" }
+            ]
+          },
+          {
+            title: "M1A2T 戰車",
+            items: [
+              { q: "第15題", text: "主砲口徑：120 公釐【M1A2T120 公厘火砲全履帶戰車】" },
+              { q: "第6題", text: "主砲有效射程：2500-3000 公尺" },
+              { q: "第16題", text: "主砲射擊穿甲厚度：600-700 毫米" },
+              { q: "第7題", text: "副武器：7.62 公厘機槍、.50 機槍" },
+              { q: "第17題", text: "防護力：複合式裝甲，抗穿甲能力 850 公厘" }
+            ]
+          },
+          {
+            title: "人攜式刺針飛彈",
+            items: [
+              { q: "第18題", text: "最大射高：3800 公尺" },
+              { q: "第19題", text: "最大速度：2.2 馬赫" }
+            ]
+          },
+          {
+            title: "紅隼火箭彈",
+            items: [
+              { q: "第9題", text: "穿甲厚度：40 公分低碳鋼；射程：400 公尺" }
+            ]
+          },
+          {
+            title: "托式飛彈",
+            items: [
+              { q: "第31題", text: "托式 2A 型：直攻，穿甲厚度為 102.5 公分" },
+              { q: "第31題", text: "托式 2B 增程型：直攻僅能摧毀目標機動性；頂攻可穿透現今各國主戰戰車頂部裝甲" }
+            ]
+          }
+        ]
       },
       {
-        id: 47,
-        diff: "難",
-        source: "陸軍步兵連、排作戰教範",
-        hint: "共 5 項防禦計畫要項",
-        question: "防禦計畫應包括哪些事項？",
-        answers: ["1. 防禦構想", "2. 兵力運用", "3. 火力運用", "4. 工事及阻絕設施", "5. 逆襲計畫"],
-        keywords: ["防禦構想", "兵力運用", "火力運用", "工事及阻絕設施", "逆襲計畫"]
+        category: "二、無人機系統類",
+        badge: "bg-sky-600 text-white",
+        groups: [
+          {
+            title: "無人機（機種與性能規格）",
+            items: [
+              { q: "第10題", text: "機種區分：定翼、旋翼（單軸、多軸）" },
+              { q: "第8題", text: "微型無人機：最大導控距離 5 公里、飛行高度 5000 公尺" },
+              { q: "第11題", text: "目獲型無人機：最大導控距離 20 公里、飛行高度 1000 公尺" },
+              { q: "第12題", text: "戰術型無人機：最大導控距離 30 公里、飛行高度 1500 公尺" },
+              { q: "第13題", text: "攻擊型(反裝甲)：最大導控距離 25 公里、飛行高度 5000 公尺" },
+              { q: "第14題", text: "攻擊型(人員殺傷)：最大導控距離 8 公里、飛行高度 5000 公尺" }
+            ]
+          }
+        ]
       },
       {
-        id: 48,
-        diff: "難",
-        source: "陸軍機械化步兵連作戰教範",
-        hint: "4 大核心目的句型",
-        question: "反情報目的為何？",
-        answers: ["在防止或減低敵情報活動之效能，秘匿我軍企圖及行動，確保我部隊之安全與目的，並有助於奇襲之實施。"],
-        keywords: ["防止或減低敵情報活動之效能", "秘匿我軍企圖及行動", "確保我部隊之安全與目的", "有助於奇襲之實施"]
+        category: "三、指管與通資系統類",
+        badge: "bg-emerald-700 text-white",
+        groups: [
+          {
+            title: "銳指系統",
+            items: [
+              { q: "第35題", text: "運用配賦層級：旅級／營級指揮所為戰術指管系統(ICS)；武器載臺為機動部隊管制平板(BFT)" },
+              { q: "第50題", text: "戰術指管軟體（8種）：數位地理圖資、作戰指揮管制、機動部隊管制、勤務支援管制、野戰防空指管、戰術空域通報、地面聯合火協、多重情資分研" }
+            ]
+          },
+          {
+            title: "TAK 系統（部隊覺知應用套件）",
+            items: [
+              { q: "第45題", text: "可匯入套件（4項）：UAS TOOL 無人機工具、VOICE 語音通話、TAK ICU 影像串流、VNS 地圖與導航" },
+              { q: "第49題", text: "主要基本功能（8項）：主頁顯示、設定呼號、敵情標繪、圖資分享、戰鬥交談、即時路況、測繪工具、地理圍欄" }
+            ]
+          }
+        ]
       },
       {
-        id: 49,
-        diff: "難",
-        source: "數位指管系統",
-        hint: "共 8 項基本功能",
-        question: "TAK 部隊覺知應用套件主要基本功能為何？",
-        answers: [
-          "1. 主頁顯示",
-          "2. 設定呼號",
-          "3. 敵情標繪",
-          "4. 圖資分享",
-          "5. 戰鬥交談",
-          "6. 即時路況",
-          "7. 測繪工具",
-          "8. 地理圍欄"
-        ],
-        keywords: ["主頁顯示", "設定呼號", "敵情標繪", "圖資分享", "戰鬥交談", "即時路況", "測繪工具", "地理圍欄"]
-      },
-      {
-        id: 50,
-        diff: "難",
-        source: "指管通情系統",
-        hint: "共 8 種戰術指管軟體",
-        question: "銳指系統戰術指管軟體有哪 8 種？",
-        answers: [
-          "1. 數位地理圖資",
-          "2. 作戰指揮管制",
-          "3. 機動部隊管制",
-          "4. 勤務支援管制",
-          "5. 野戰防空指管",
-          "6. 戰術空域通報",
-          "7. 地面聯合火協",
-          "8. 多重情資分研"
-        ],
-        keywords: ["數位地理圖資", "作戰指揮管制", "機動部隊管制", "勤務支援管制", "野戰防空指管", "戰術空域通報", "地面聯合火協", "多重情資分研"]
+        category: "四、步兵與機步戰術準則類",
+        badge: "bg-olive-800 text-amber-300",
+        groups: [
+          {
+            title: "陸軍步兵連、排作戰教範",
+            items: [
+              { q: "第20題", text: "步兵排攻擊正面：通常為 250-500 公尺" },
+              { q: "第30題", text: "步兵連防禦正面及縱深：正面 600-1200 公尺、縱深約 500-700 公尺" },
+              { q: "第22題", text: "戰鬥間連(排)長位置：應在能掌握全連(排)之地點" },
+              { q: "第32題", text: "戰鬥隊形：戰鬥縱隊、戰鬥橫隊、三角隊形" },
+              { q: "第21題", text: "攻擊階段區分：攻擊準備、攻擊實施、戰場追擊" },
+              { q: "第24題", text: "防禦階段區分：防禦準備、防禦戰鬥" },
+              { q: "第26題", text: "防禦戰鬥包括：警戒地區戰鬥、主陣地帶戰鬥、預備隊戰鬥" },
+              { q: "第47題", text: "防禦計畫應包括事項：防禦構想、兵力運用、火力運用、工事及阻絕設施、逆襲計畫" },
+              { q: "第44題", text: "地形五大要素：觀測與射擊、隱蔽與掩蔽、障礙、接近路線、地形要點" },
+              { q: "第33題", text: "確實瞭解任務之動作要領：質疑、覆誦、協調、對錶" }
+            ]
+          },
+          {
+            title: "陸軍機械化步兵連作戰教範",
+            items: [
+              { q: "第34題", text: "乘車戰鬥特性：裝甲防護力、強大火力、機動力" },
+              { q: "第29題", text: "防禦基本方式：陣地防禦、機動防禦" },
+              { q: "第38題", text: "防禦地區區分：警戒遲滯地區、拘束打擊地區(主陣地帶)、後方地區" },
+              { q: "第39題", text: "防禦時之火力運用階段：遠距離射擊、近距離射擊、防護射擊、陣地內射擊" },
+              { q: "第43題", text: "攻擊基本方式：包圍、迂迴、突穿、正面攻擊" },
+              { q: "第25題", text: "搜索的方式：乘車、徒步、乘車暨徒步併用" },
+              { q: "第27題", text: "警戒部隊任務區分：前衛、側衛、後衛" },
+              { q: "第28題", text: "行軍部隊編組：右縱隊、中央縱隊、左縱隊" },
+              { q: "第37題", text: "行軍隊形：疏散隊形、密集隊形、滲透隊形" },
+              { q: "第23題", text: "戰備檢查通常區分：有形戰力、無形戰力" },
+              { q: "第42題", text: "陣中六項要務：偵察、搜索、觀測、警戒、掩護、連絡" },
+              { q: "第36題", text: "連長下達命令應召集人員：輔導長、各排排長、配屬部隊長、副連長、士官督導長" },
+              { q: "第40題", text: "命令五段格式：狀況、任務、執行、勤務支援與政戰、指揮與通信電子" },
+              { q: "第46題", text: "行軍命令應包括事項：狀況、任務、執行、勤務支援與政戰、指揮與通信電子" },
+              { q: "第41題", text: "戰場情報準備分析步驟：界定戰場空間、分析作戰地區、評估敵軍威脅、研判敵可能行動" },
+              { q: "第48題", text: "反情報目的：在防止或減低敵情報活動之效能，秘匿我軍企圖及行動，確保我部隊之安全與目的，並有助於奇襲之實施" }
+            ]
+          }
+        ]
       }
     ];
 
     // =========================================================================
-    // 狀態管理與 localStorage 持久化
+    // 狀態管理
     // =========================================================================
     const STORAGE_KEY = 'army_nco_qa_progress_v1';
 
     let state = {
-      studyMode: 'flashcard',   // 'flashcard' (翻卡自我評量) | 'cloze' (關鍵字挖空練習)
-      viewMode: 'single',       // 'single' (單題專注大字卡) | 'list' (全覽列表)
-      filter: 'all',            // 'all' | '易' | '中' | '難' | 'wrong'
-      drawCount: 'all',         // 10 | 20 | 30 | 'all'
-      deck: [],                 // 目前本輪題目陣列
-      currentIndex: 0,          // 單題模式目前的題目索引
-      revealedCards: {},        // { [qId]: true } 翻卡模式已揭曉答案的題目
-      revealedClozes: {},       // { `${qId}-${kwIdx}`: true } 挖空模式已點擊顯示的空格
-      ratings: {}               // { [qId]: 'mastered' | 'partial' | 'wrong' } 自我評量紀錄
+      studyMode: 'overview',    // 預設先進入 'overview' (題庫總覽) | 'flashcard' | 'cloze'
+      overviewTab: 'grouped',   // 'grouped' (武器統整) | 'all50' (完整50題)
+      filter: 'all',
+      drawCount: 'all',
+      deck: [],
+      currentIndex: 0,
+      revealedCards: {},
+      revealedClozes: {},
+      ratings: {}
     };
 
-    // 初始化載入
     window.addEventListener('DOMContentLoaded', () => {
       loadProgress();
       updateHeaderUI();
@@ -834,23 +508,15 @@
             state.ratings = parsed.ratings;
           }
         }
-      } catch (e) {
-        console.warn('無法讀取本機紀錄:', e);
-      }
+      } catch (e) {}
     }
 
     function saveProgress() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          ratings: state.ratings,
-          updatedAt: Date.now()
-        }));
-      } catch (e) {
-        console.warn('無法儲存本機紀錄:', e);
-      }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ ratings: state.ratings, updatedAt: Date.now() }));
+      } catch (e) {}
     }
 
-    // 洗牌演算法
     function shuffleArray(array) {
       const arr = [...array];
       for (let i = arr.length - 1; i > 0; i--) {
@@ -860,29 +526,35 @@
       return arr;
     }
 
-    // =========================================================================
-    // 模式與篩選控制
-    // =========================================================================
     function setStudyMode(mode) {
       state.studyMode = mode;
       updateHeaderUI();
       renderAll();
-      showToast(mode === 'flashcard' ? '已切換為「🃏 翻卡自我評量」' : '已切換為「✍️ 關鍵字挖空練習」');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function toggleViewMode() {
-      state.viewMode = state.viewMode === 'single' ? 'list' : 'single';
-      updateHeaderUI();
-      renderAll();
+    function setOverviewTab(tab) {
+      state.overviewTab = tab;
+      updateOverviewTabsUI();
+      renderOverview();
+    }
+
+    function updateOverviewTabsUI() {
+      const gBtn = document.getElementById('ov-tab-grouped');
+      const aBtn = document.getElementById('ov-tab-all50');
+      if (state.overviewTab === 'grouped') {
+        gBtn.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-black transition-all bg-olive-900 text-amber-300 shadow';
+        aBtn.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-600 hover:bg-sand-200';
+      } else {
+        aBtn.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-black transition-all bg-olive-900 text-amber-300 shadow';
+        gBtn.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-600 hover:bg-sand-200';
+      }
     }
 
     function setFilter(filterVal) {
-      if (filterVal === 'wrong') {
-        const wrongPool = getWrongPool();
-        if (wrongPool.length === 0) {
-          showToast('目前沒有標記「不熟/漏掉」的錯題！');
-          return;
-        }
+      if (filterVal === 'wrong' && getWrongPool().length === 0) {
+        showToast('目前沒有標記「不熟/漏掉」的錯題！');
+        return;
       }
       state.filter = filterVal;
       updateHeaderUI();
@@ -904,27 +576,21 @@
       return QA_BANK.filter(q => state.ratings[q.id] === 'wrong' || state.ratings[q.id] === 'partial');
     }
 
-    // 建立本輪題組
     function buildDeck(forceShuffle = false) {
-      let pool = [];
-      if (state.filter === 'all') {
+      let pool = state.filter === 'all'
+        ? [...QA_BANK]
+        : (state.filter === 'wrong' ? getWrongPool() : QA_BANK.filter(q => q.diff === state.filter));
+
+      if (state.filter === 'wrong' && pool.length === 0) {
+        state.filter = 'all';
         pool = [...QA_BANK];
-      } else if (state.filter === 'wrong') {
-        pool = getWrongPool();
-        if (pool.length === 0) {
-          state.filter = 'all';
-          pool = [...QA_BANK];
-          updateHeaderUI();
-        }
-      } else {
-        pool = QA_BANK.filter(q => q.diff === state.filter);
+        updateHeaderUI();
       }
 
       if (state.drawCount === 'all') {
         state.deck = forceShuffle ? shuffleArray(pool) : pool;
       } else {
-        const limit = Math.min(state.drawCount, pool.length);
-        state.deck = shuffleArray(pool).slice(0, limit);
+        state.deck = shuffleArray(pool).slice(0, Math.min(state.drawCount, pool.length));
       }
 
       state.currentIndex = 0;
@@ -933,50 +599,35 @@
       renderAll();
     }
 
-    // =========================================================================
-    // UI 渲染核心
-    // =========================================================================
     function updateHeaderUI() {
-      // 刷題模式分頁
-      const fcBtn = document.getElementById('mode-flashcard');
-      const clBtn = document.getElementById('mode-cloze');
-      if (state.studyMode === 'flashcard') {
-        fcBtn.className = 'py-1.5 px-2.5 rounded-lg text-xs sm:text-sm font-black transition-all flex items-center justify-center gap-1.5 bg-amber-400 text-olive-950 shadow';
-        clBtn.className = 'py-1.5 px-2.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 text-olive-100 hover:bg-olive-800';
-      } else {
-        clBtn.className = 'py-1.5 px-2.5 rounded-lg text-xs sm:text-sm font-black transition-all flex items-center justify-center gap-1.5 bg-amber-400 text-olive-950 shadow';
-        fcBtn.className = 'py-1.5 px-2.5 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 text-olive-100 hover:bg-olive-800';
-      }
+      ['overview', 'flashcard', 'cloze'].forEach(m => {
+        const btn = document.getElementById(`mode-${m}`);
+        if (!btn) return;
+        btn.className = state.studyMode === m
+          ? 'py-1.5 px-2 rounded-lg text-xs sm:text-sm font-black transition-all flex items-center justify-center gap-1 bg-amber-400 text-olive-950 shadow'
+          : 'py-1.5 px-2 rounded-lg text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1 text-olive-100 hover:bg-olive-800';
+      });
 
-      // 檢視模式按鈕
-      document.getElementById('view-toggle-text').textContent =
-        state.viewMode === 'single' ? '切換全覽列表' : '切換單題大卡';
+      const isQuiz = state.studyMode !== 'overview';
+      document.getElementById('quiz-controls-wrapper').classList.toggle('hidden', !isQuiz);
 
-      // 難度與錯題篩選
-      const filters = ['all', '易', '中', '難', 'wrong'];
-      filters.forEach(f => {
+      ['all', '易', '中', '難', 'wrong'].forEach(f => {
         const btn = document.getElementById(`filter-${f}`);
         if (!btn) return;
-        if (state.filter === f) {
-          btn.className = 'filter-btn px-2.5 py-1 rounded-lg text-xs font-black whitespace-nowrap transition-all bg-olive-700 text-amber-300 border border-amber-400/50 shadow-sm flex items-center gap-1';
-        } else {
-          btn.className = 'filter-btn px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap transition-all text-olive-100/80 hover:bg-olive-800 flex items-center gap-1';
-        }
+        btn.className = state.filter === f
+          ? 'filter-btn px-2.5 py-1 rounded-lg text-xs font-black whitespace-nowrap transition-all bg-olive-700 text-amber-300 border border-amber-400/50 shadow-sm flex items-center gap-1'
+          : 'filter-btn px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap transition-all text-olive-100/80 hover:bg-olive-800 flex items-center gap-1';
       });
 
-      // 抽題數按鈕
-      const draws = [10, 20, 30, 'all'];
-      draws.forEach(d => {
+      [10, 20, 30, 'all'].forEach(d => {
         const btn = document.getElementById(`draw-${d}`);
         if (!btn) return;
-        if (state.drawCount === d) {
-          btn.className = 'draw-btn px-2 py-1 rounded-md text-[11px] font-black transition-all bg-amber-400 text-olive-950';
-        } else {
-          btn.className = 'draw-btn px-2 py-1 rounded-md text-[11px] font-bold transition-all text-olive-100/80 hover:bg-olive-800';
-        }
+        btn.className = state.drawCount === d
+          ? 'draw-btn px-2 py-1 rounded-md text-[11px] font-black transition-all bg-amber-400 text-olive-950'
+          : 'draw-btn px-2 py-1 rounded-md text-[11px] font-bold transition-all text-olive-100/80 hover:bg-olive-800';
       });
 
-      // 更新統計數字
+      updateOverviewTabsUI();
       updateStatsDisplay();
     }
 
@@ -992,11 +643,9 @@
       document.getElementById('stat-review').textContent = reviewCount;
       document.getElementById('wrong-badge-count').textContent = reviewCount;
 
-      // 頂部進度條（依本輪題組已評量比例）
       if (state.deck.length > 0) {
         const ratedInDeck = state.deck.filter(q => state.ratings[q.id]).length;
-        const pct = Math.round((ratedInDeck / state.deck.length) * 100);
-        document.getElementById('top-progress-bar').style.width = `${pct}%`;
+        document.getElementById('top-progress-bar').style.width = `${Math.round((ratedInDeck / state.deck.length) * 100)}%`;
       } else {
         document.getElementById('top-progress-bar').style.width = '0%';
       }
@@ -1004,378 +653,286 @@
 
     function renderAll() {
       updateStatsDisplay();
-      renderNavGrid();
+      const overviewEl = document.getElementById('overview-container');
+      const navEl = document.getElementById('quiz-nav-section');
+      const listEl = document.getElementById('list-view-container');
 
-      const singleView = document.getElementById('single-card-view');
-      const listView = document.getElementById('list-view-container');
-
-      if (state.viewMode === 'single') {
-        singleView.classList.remove('hidden');
-        listView.classList.add('hidden');
-        renderSingleCard();
+      if (state.studyMode === 'overview') {
+        overviewEl.classList.remove('hidden');
+        navEl.classList.add('hidden');
+        listEl.classList.add('hidden');
+        renderOverview();
       } else {
-        singleView.classList.add('hidden');
-        listView.classList.remove('hidden');
+        overviewEl.classList.add('hidden');
+        navEl.classList.remove('hidden');
+        listEl.classList.remove('hidden');
+        renderNavGrid();
         renderListView();
       }
     }
 
-    // 渲染題號導覽方塊
+    // 渲染題庫總覽
+    function renderOverview() {
+      const container = document.getElementById('overview-content');
+      const keyword = (document.getElementById('overview-search')?.value || '').trim().toLowerCase();
+
+      if (state.overviewTab === 'grouped') {
+        const html = GROUPED_GUIDE.map(sec => {
+          const matchedGroups = sec.groups.map(g => {
+            const items = g.items.filter(it =>
+              !keyword ||
+              sec.category.toLowerCase().includes(keyword) ||
+              g.title.toLowerCase().includes(keyword) ||
+              it.q.toLowerCase().includes(keyword) ||
+              it.text.toLowerCase().includes(keyword)
+            );
+            return { ...g, items };
+          }).filter(g => g.items.length > 0);
+
+          if (matchedGroups.length === 0) return '';
+
+          return `
+            <div class="space-y-3">
+              <div class="inline-flex items-center px-3 py-1 rounded-xl font-black text-xs sm:text-sm shadow-sm ${sec.badge}">
+                ${sec.category}
+              </div>
+              <div class="space-y-3">
+                ${matchedGroups.map(g => `
+                  <div class="bg-white rounded-2xl border-2 border-sand-300 shadow-sm overflow-hidden">
+                    <div class="bg-olive-50 border-b border-sand-200 px-4 py-2.5 font-black text-olive-900 text-sm sm:text-base flex items-center gap-2">
+                      <span class="w-2 h-4 rounded bg-amber-500"></span>
+                      ${escapeHtml(g.title)}
+                    </div>
+                    <ul class="divide-y divide-sand-200">
+                      ${g.items.map(it => `
+                        <li class="px-4 py-2.5 text-xs sm:text-sm leading-relaxed flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2">
+                          <span class="inline-flex self-start px-2 py-0.5 rounded bg-olive-900 text-amber-300 font-black text-[11px] shrink-0">
+                            ${escapeHtml(it.q)}
+                          </span>
+                          <span class="font-bold text-slate-800">${escapeHtml(it.text)}</span>
+                        </li>
+                      `).join('')}
+                    </ul>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        container.innerHTML = html || `<div class="bg-white rounded-2xl p-8 text-center text-slate-500 font-bold border border-sand-300">找不到符合「${escapeHtml(keyword)}」的統整重點</div>`;
+      } else {
+        const filtered = QA_BANK.filter(q =>
+          !keyword ||
+          `第${q.id}題`.includes(keyword) ||
+          String(q.id) === keyword ||
+          q.question.toLowerCase().includes(keyword) ||
+          q.source.toLowerCase().includes(keyword) ||
+          q.answers.some(a => a.toLowerCase().includes(keyword))
+        );
+
+        container.innerHTML = filtered.length > 0
+          ? filtered.map(q => {
+              let diffBadge = 'bg-emerald-100 text-emerald-800 border-emerald-200';
+              if (q.diff === '中') diffBadge = 'bg-amber-100 text-amber-800 border-amber-200';
+              if (q.diff === '難') diffBadge = 'bg-rose-100 text-rose-800 border-rose-200';
+              return `
+                <article class="bg-white rounded-2xl border-2 border-sand-300 p-4 shadow-sm space-y-2">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="px-2 py-0.5 rounded-lg bg-olive-900 text-amber-400 font-black text-xs">第 ${q.id} 題</span>
+                    <span class="px-2 py-0.5 rounded-md border text-[11px] font-extrabold ${diffBadge}">難度：${q.diff}</span>
+                    <span class="px-2 py-0.5 rounded-md bg-olive-50 border border-olive-200 text-olive-800 text-[11px] font-bold">${escapeHtml(q.source)}</span>
+                  </div>
+                  <h3 class="text-base font-black text-slate-900">${escapeHtml(q.question)}</h3>
+                  <div class="rounded-xl bg-olive-50 border border-olive-200 p-3 text-sm font-bold text-slate-800 space-y-1">
+                    ${q.answers.map(a => `<div>${escapeHtml(a)}</div>`).join('')}
+                  </div>
+                </article>
+              `;
+            }).join('')
+          : `<div class="bg-white rounded-2xl p-8 text-center text-slate-500 font-bold border border-sand-300">找不到符合「${escapeHtml(keyword)}」的題目</div>`;
+      }
+    }
+
     function renderNavGrid() {
       const grid = document.getElementById('nav-grid');
       grid.innerHTML = '';
-
-      const posText = document.getElementById('deck-position-text');
-      if (state.deck.length === 0) {
-        posText.textContent = '無符合題目';
-        return;
-      }
-      posText.textContent = `第 ${state.currentIndex + 1} / ${state.deck.length} 題`;
+      document.getElementById('deck-count-text').textContent = state.deck.length;
 
       state.deck.forEach((q, idx) => {
         const rating = state.ratings[q.id];
-        const isCurrent = state.viewMode === 'single' && idx === state.currentIndex;
-
         let style = 'bg-sand-100 text-slate-600 border-sand-300 hover:bg-sand-200';
-        if (rating === 'mastered') {
-          style = 'bg-emerald-600 text-white border-emerald-700 font-extrabold';
-        } else if (rating === 'partial') {
-          style = 'bg-amber-400 text-olive-950 border-amber-500 font-extrabold';
-        } else if (rating === 'wrong') {
-          style = 'bg-rose-600 text-white border-rose-700 font-extrabold';
-        }
-
-        if (isCurrent) {
-          style += ' ring-2 ring-olive-950 scale-105 z-10';
-        }
+        if (rating === 'mastered') style = 'bg-emerald-600 text-white border-emerald-700 font-extrabold';
+        else if (rating === 'partial') style = 'bg-amber-400 text-olive-950 border-amber-500 font-extrabold';
+        else if (rating === 'wrong') style = 'bg-rose-600 text-white border-rose-700 font-extrabold';
 
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.textContent = q.id;
         btn.className = `h-7 rounded-md border text-xs font-bold transition-all flex items-center justify-center ${style}`;
         btn.onclick = () => {
-          state.currentIndex = idx;
-          if (state.viewMode === 'single') {
-            renderAll();
-          } else {
-            const el = document.getElementById(`list-q-${q.id}`);
-            if (el) {
-              const y = el.getBoundingClientRect().top + window.pageYOffset - 175;
-              window.scrollTo({ top: y, behavior: 'smooth' });
-            }
+          const el = document.getElementById(`list-q-${q.id}`);
+          if (el) {
+            const y = el.getBoundingClientRect().top + window.pageYOffset - 185;
+            window.scrollTo({ top: y, behavior: 'smooth' });
           }
         };
         grid.appendChild(btn);
       });
     }
 
-    // 單題大字卡渲染
-    function renderSingleCard() {
-      const container = document.getElementById('active-card-container');
-      if (state.deck.length === 0) {
-        container.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-slate-500 font-bold">目前篩選條件下沒有題目</div>`;
-        return;
-      }
-
-      const q = state.deck[state.currentIndex];
-      container.innerHTML = createQuestionCardHTML(q, state.currentIndex, true);
-
-      // 更新上下題按鈕狀態
-      const prevBtn = document.getElementById('btn-prev-card');
-      const nextText = document.getElementById('btn-next-text');
-      prevBtn.disabled = state.currentIndex === 0;
-      nextText.textContent = state.currentIndex === state.deck.length - 1 ? '查看總結' : '下一題';
-    }
-
-    // 全覽列表渲染
     function renderListView() {
       const container = document.getElementById('list-view-container');
-      container.innerHTML = state.deck.map((q, idx) => createQuestionCardHTML(q, idx, false)).join('');
+      container.innerHTML = state.deck.map(q => createQuestionCardHTML(q)).join('');
     }
 
-    // =========================================================================
-    // 單張題目卡片 HTML 建構器（支援翻卡自我評量 & 關鍵字挖空）
-    // =========================================================================
-    function createQuestionCardHTML(q, deckIdx, isSingleMode) {
+    function createQuestionCardHTML(q) {
       const rating = state.ratings[q.id];
       const isStarred = rating === 'wrong' || rating === 'partial';
 
-      // 難度徽章樣式
       let diffBadge = 'bg-emerald-100 text-emerald-800 border-emerald-200';
       if (q.diff === '中') diffBadge = 'bg-amber-100 text-amber-800 border-amber-200';
       if (q.diff === '難') diffBadge = 'bg-rose-100 text-rose-800 border-rose-200';
 
-      // 評量狀態徽章
       let ratingBadge = '';
-      if (rating === 'mastered') {
-        ratingBadge = `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">✅ 已背熟</span>`;
-      } else if (rating === 'partial') {
-        ratingBadge = `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">⚠️ 漏掉部分</span>`;
-      } else if (rating === 'wrong') {
-        ratingBadge = `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">❌ 錯題集訓中</span>`;
-      }
+      if (rating === 'mastered') ratingBadge = `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">✅ 已背熟</span>`;
+      else if (rating === 'partial') ratingBadge = `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">⚠️ 漏掉部分</span>`;
+      else if (rating === 'wrong') ratingBadge = `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">❌ 錯題集訓中</span>`;
 
-      // 依據刷題模式產生答案區內容
-      let answerSectionHTML = '';
-      if (state.studyMode === 'flashcard') {
-        answerSectionHTML = buildFlashcardAnswerHTML(q);
-      } else {
-        answerSectionHTML = buildClozeAnswerHTML(q);
-      }
+      const answerSectionHTML = state.studyMode === 'flashcard'
+        ? buildFlashcardAnswerHTML(q)
+        : buildClozeAnswerHTML(q);
 
-      // 自我評量三按鈕區塊（翻開答案後 或 在挖空模式中隨時可用）
       const showRatingButtons = state.studyMode === 'cloze' || !!state.revealedCards[q.id];
       const ratingButtonsHTML = showRatingButtons ? `
         <div class="mt-4 pt-3.5 border-t border-sand-200">
-          <div class="text-[11px] font-bold text-slate-500 text-center mb-2">請依剛才回憶狀況進行自我評量（自動記錄進度）：</div>
+          <div class="text-[11px] font-bold text-slate-500 text-center mb-2">自我評量（自動記錄進度）：</div>
           <div class="grid grid-cols-3 gap-2">
-            <button onclick="rateQuestion(${q.id}, 'mastered', ${isSingleMode})" class="py-2.5 px-2 rounded-xl border-2 text-xs sm:text-sm font-extrabold transition-all flex flex-col sm:flex-row items-center justify-center gap-1 ${
-              rating === 'mastered'
-                ? 'bg-emerald-600 border-emerald-700 text-white shadow'
-                : 'bg-emerald-50 hover:bg-emerald-100 border-emerald-300 text-emerald-800'
-            }">
-              <span>✅</span>
-              <span>完全背出</span>
-            </button>
-            <button onclick="rateQuestion(${q.id}, 'partial', ${isSingleMode})" class="py-2.5 px-2 rounded-xl border-2 text-xs sm:text-sm font-extrabold transition-all flex flex-col sm:flex-row items-center justify-center gap-1 ${
-              rating === 'partial'
-                ? 'bg-amber-500 border-amber-600 text-olive-950 shadow'
-                : 'bg-amber-50 hover:bg-amber-100 border-amber-300 text-amber-900'
-            }">
-              <span>⚠️</span>
-              <span>漏掉部分</span>
-            </button>
-            <button onclick="rateQuestion(${q.id}, 'wrong', ${isSingleMode})" class="py-2.5 px-2 rounded-xl border-2 text-xs sm:text-sm font-extrabold transition-all flex flex-col sm:flex-row items-center justify-center gap-1 ${
-              rating === 'wrong'
-                ? 'bg-rose-600 border-rose-700 text-white shadow'
-                : 'bg-rose-50 hover:bg-rose-100 border-rose-300 text-rose-800'
-            }">
-              <span>❌</span>
-              <span>不熟加練</span>
-            </button>
+            <button onclick="rateQuestion(${q.id}, 'mastered')" class="py-2 px-2 rounded-xl border-2 text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-1 ${
+              rating === 'mastered' ? 'bg-emerald-600 border-emerald-700 text-white shadow' : 'bg-emerald-50 hover:bg-emerald-100 border-emerald-300 text-emerald-800'
+            }">✅ 完全背出</button>
+            <button onclick="rateQuestion(${q.id}, 'partial')" class="py-2 px-2 rounded-xl border-2 text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-1 ${
+              rating === 'partial' ? 'bg-amber-500 border-amber-600 text-olive-950 shadow' : 'bg-amber-50 hover:bg-amber-100 border-amber-300 text-amber-900'
+            }">⚠️ 漏掉部分</button>
+            <button onclick="rateQuestion(${q.id}, 'wrong')" class="py-2 px-2 rounded-xl border-2 text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-1 ${
+              rating === 'wrong' ? 'bg-rose-600 border-rose-700 text-white shadow' : 'bg-rose-50 hover:bg-rose-100 border-rose-300 text-rose-800'
+            }">❌ 不熟加練</button>
           </div>
         </div>
       ` : '';
 
       return `
-        <article id="list-q-${q.id}" class="bg-white rounded-2xl shadow-md border-2 border-sand-300 p-4 sm:p-6 flex flex-col justify-between">
-          <div>
-            <!-- 頂部標籤列 -->
-            <div class="flex items-center justify-between gap-2 mb-3">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="px-2.5 py-0.5 rounded-lg bg-olive-900 text-amber-400 font-black text-xs">
-                  第 ${q.id} 題
-                </span>
-                <span class="px-2 py-0.5 rounded-md border text-xs font-extrabold ${diffBadge}">
-                  難度：${q.diff}
-                </span>
-                <span class="px-2 py-0.5 rounded-md bg-olive-50 border border-olive-200 text-olive-800 text-[11px] font-bold">
-                  ${q.source}
-                </span>
-              </div>
-
-              <!-- 星號加入錯題集訓按鈕 -->
-              <button onclick="toggleStarWrong(${q.id})" title="加入／移出錯題集訓" class="p-1.5 rounded-xl border transition-all ${
-                isStarred
-                  ? 'bg-amber-100 border-amber-400 text-amber-600'
-                  : 'bg-sand-100 border-sand-300 text-slate-400 hover:text-amber-500'
-              }">
-                <svg class="w-5 h-5" fill="${isStarred ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
-                </svg>
-              </button>
+        <article id="list-q-${q.id}" class="bg-white rounded-2xl shadow-md border-2 border-sand-300 p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2.5 py-0.5 rounded-lg bg-olive-900 text-amber-400 font-black text-xs">第 ${q.id} 題</span>
+              <span class="px-2 py-0.5 rounded-md border text-xs font-extrabold ${diffBadge}">難度：${q.diff}</span>
+              <span class="px-2 py-0.5 rounded-md bg-olive-50 border border-olive-200 text-olive-800 text-[11px] font-bold">${q.source}</span>
             </div>
-
-            <!-- 評量狀態與答案結構提示 -->
-            <div class="flex flex-wrap items-center gap-2 mb-2.5">
-              <span class="inline-flex items-center gap-1 text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-lg">
-                💡 結構提示：${q.hint}
-              </span>
-              ${ratingBadge}
-            </div>
-
-            <!-- 題幹 -->
-            <h2 class="text-lg sm:text-xl font-black text-slate-900 leading-relaxed mb-4">
-              ${q.question}
-            </h2>
-
-            <!-- 答案互動區域 -->
-            ${answerSectionHTML}
+            <button onclick="toggleStarWrong(${q.id})" title="加入／移出錯題集訓" class="p-1.5 rounded-xl border transition-all ${
+              isStarred ? 'bg-amber-100 border-amber-400 text-amber-600' : 'bg-sand-100 border-sand-300 text-slate-400 hover:text-amber-500'
+            }">
+              <svg class="w-4 h-4" fill="${isStarred ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+              </svg>
+            </button>
           </div>
-
-          <!-- 自我評量按鈕 -->
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span class="inline-flex items-center gap-1 text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-lg">💡 ${q.hint}</span>
+            ${ratingBadge}
+          </div>
+          <h2 class="text-base sm:text-lg font-black text-slate-900 leading-relaxed mb-3">${q.question}</h2>
+          ${answerSectionHTML}
           ${ratingButtonsHTML}
         </article>
       `;
     }
 
-    // 1. 翻卡自我評量模式 HTML
     function buildFlashcardAnswerHTML(q) {
-      const isRevealed = !!state.revealedCards[q.id];
-
-      if (!isRevealed) {
+      if (!state.revealedCards[q.id]) {
         return `
-          <button onclick="revealCard(${q.id})" class="w-full py-8 px-4 rounded-2xl bg-gradient-to-br from-olive-900 to-olive-800 hover:from-olive-800 hover:to-olive-700 border-2 border-dashed border-amber-400/70 text-amber-300 shadow-inner transition-all flex flex-col items-center justify-center gap-2 group">
-            <span class="text-2xl group-hover:scale-110 transition-transform">👁️</span>
-            <span class="text-base sm:text-lg font-black tracking-wide">點擊揭曉標準答案</span>
-            <span class="text-xs text-olive-100/80 font-medium">請先在心中默背出所有得分要點再翻卡</span>
+          <button onclick="revealCard(${q.id})" class="w-full py-6 px-4 rounded-2xl bg-gradient-to-br from-olive-900 to-olive-800 hover:from-olive-800 hover:to-olive-700 border-2 border-dashed border-amber-400/70 text-amber-300 shadow-inner transition-all flex flex-col items-center justify-center gap-1.5">
+            <span class="text-sm sm:text-base font-black">👁️ 點擊揭曉標準答案</span>
+            <span class="text-xs text-olive-100/80">先在心中默背出得分要點再翻開</span>
           </button>
         `;
       }
-
-      // 揭曉後：高亮顯示關鍵字
       const highlightedLines = q.answers.map(line => {
         let formatted = escapeHtml(line);
-        // 依關鍵字長度由長至短取代，避免巢狀標籤衝突
-        const sortedKws = [...q.keywords].sort((a, b) => b.length - a.length);
-        sortedKws.forEach(kw => {
-          const escapedKw = escapeHtml(kw);
-          formatted = formatted.split(escapedKw).join(
-            `<mark class="bg-amber-200/90 text-olive-950 font-black px-1.5 py-0.5 rounded mx-0.5">${escapedKw}</mark>`
-          );
+        [...q.keywords].sort((a, b) => b.length - a.length).forEach(kw => {
+          const e = escapeHtml(kw);
+          formatted = formatted.split(e).join(`<mark class="bg-amber-200/90 text-olive-950 font-black px-1.5 py-0.5 rounded mx-0.5">${e}</mark>`);
         });
-        return `<div class="py-1 leading-relaxed">${formatted}</div>`;
+        return `<div class="py-0.5 leading-relaxed">${formatted}</div>`;
       }).join('');
-
       return `
-        <div class="rounded-2xl bg-olive-50 border-2 border-olive-300 p-4 sm:p-5 space-y-1">
-          <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-olive-200">
-            <span class="text-xs font-black text-olive-800 uppercase tracking-wider">標準擬答（螢光標示核心得分關鍵字）</span>
-            <button onclick="hideCard(${q.id})" class="text-xs font-bold text-slate-500 hover:text-olive-800 underline">
-              重新蓋牌
-            </button>
+        <div class="rounded-2xl bg-olive-50 border-2 border-olive-300 p-3.5 sm:p-4 space-y-1">
+          <div class="flex items-center justify-between mb-1.5 pb-1 border-b border-olive-200">
+            <span class="text-xs font-black text-olive-800">標準擬答</span>
+            <button onclick="hideCard(${q.id})" class="text-xs font-bold text-slate-500 hover:text-olive-800 underline">重新蓋牌</button>
           </div>
-          <div class="text-base sm:text-lg font-bold text-slate-900">
-            ${highlightedLines}
-          </div>
+          <div class="text-sm sm:text-base font-bold text-slate-900">${highlightedLines}</div>
         </div>
       `;
     }
 
-    // 2. 關鍵字挖空練習模式 HTML
     function buildClozeAnswerHTML(q) {
       let kwCounter = 0;
-
       const clozeLines = q.answers.map(line => {
         let resultHtml = escapeHtml(line);
-        const sortedKws = [...q.keywords].sort((a, b) => b.length - a.length);
-
-        // 先用佔位符標記關鍵字位置，避免重複替換
         const tokens = [];
-        sortedKws.forEach(kw => {
-          const escapedKw = escapeHtml(kw);
-          if (resultHtml.includes(escapedKw)) {
-            const tokenIdx = tokens.length;
-            tokens.push(escapedKw);
-            resultHtml = resultHtml.split(escapedKw).join(`__CLOZE_TOKEN_${tokenIdx}__`);
+        [...q.keywords].sort((a, b) => b.length - a.length).forEach(kw => {
+          const e = escapeHtml(kw);
+          if (resultHtml.includes(e)) {
+            tokens.push(e);
+            resultHtml = resultHtml.split(e).join(`__CLOZE_TOKEN_${tokens.length - 1}__`);
           }
         });
-
-        // 將佔位符轉為可點擊的挖空方塊
         tokens.forEach((kwText, tIdx) => {
-          const uniqueKey = `${q.id}-${kwCounter++}`;
-          const isOpen = !!state.revealedClozes[uniqueKey];
-          const chipHtml = isOpen
-            ? `<span onclick="toggleClozeChip('${uniqueKey}')" class="cloze-chip cloze-revealed">${kwText}</span>`
-            : `<span onclick="toggleClozeChip('${uniqueKey}')" class="cloze-chip cloze-hidden">點擊顯示</span>`;
-          resultHtml = resultHtml.split(`__CLOZE_TOKEN_${tIdx}__`).join(chipHtml);
+          const key = `${q.id}-${kwCounter++}`;
+          const isOpen = !!state.revealedClozes[key];
+          resultHtml = resultHtml.split(`__CLOZE_TOKEN_${tIdx}__`).join(
+            `<span onclick="toggleClozeChip('${key}')" class="cloze-chip ${isOpen ? 'cloze-revealed' : 'cloze-hidden'}">${isOpen ? kwText : '點擊顯示'}</span>`
+          );
         });
-
-        return `<div class="py-1.5 leading-loose">${resultHtml}</div>`;
+        return `<div class="py-1 leading-loose">${resultHtml}</div>`;
       }).join('');
 
       return `
-        <div class="rounded-2xl bg-olive-50 border-2 border-amber-400/70 p-4 sm:p-5">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 pb-2 border-b border-olive-200">
-            <span class="text-xs font-extrabold text-olive-900">✍️ 點擊深色方塊逐一核對答案：</span>
+        <div class="rounded-2xl bg-olive-50 border-2 border-amber-400/70 p-3.5 sm:p-4">
+          <div class="flex items-center justify-between gap-2 mb-2 pb-1.5 border-b border-olive-200">
+            <span class="text-xs font-extrabold text-olive-900">✍️ 點擊方塊核對答案：</span>
             <div class="flex items-center gap-1.5">
-              <button onclick="revealAllClozesForQ(${q.id})" class="px-2 py-1 rounded bg-amber-400 hover:bg-amber-300 text-olive-950 text-[11px] font-black transition-all">
-                全部顯示
-              </button>
-              <button onclick="hideAllClozesForQ(${q.id})" class="px-2 py-1 rounded bg-olive-800 hover:bg-olive-700 text-white text-[11px] font-bold transition-all">
-                全部重新遮罩
-              </button>
+              <button onclick="revealAllClozesForQ(${q.id})" class="px-2 py-0.5 rounded bg-amber-400 text-olive-950 text-[11px] font-black">全部顯示</button>
+              <button onclick="hideAllClozesForQ(${q.id})" class="px-2 py-0.5 rounded bg-olive-800 text-white text-[11px] font-bold">重新遮罩</button>
             </div>
           </div>
-          <div class="text-base sm:text-lg font-bold text-slate-900">
-            ${clozeLines}
-          </div>
+          <div class="text-sm sm:text-base font-bold text-slate-900">${clozeLines}</div>
         </div>
       `;
     }
 
     function escapeHtml(str) {
-      return str
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    // =========================================================================
-    // 互動操作函式
-    // =========================================================================
-    function revealCard(qId) {
-      state.revealedCards[qId] = true;
+    function revealCard(qId) { state.revealedCards[qId] = true; renderAll(); }
+    function hideCard(qId) { delete state.revealedCards[qId]; renderAll(); }
+    function toggleClozeChip(key) {
+      if (state.revealedClozes[key]) delete state.revealedClozes[key];
+      else state.revealedClozes[key] = true;
       renderAll();
     }
+    function revealAllClozesForQ(qId) { for (let i = 0; i < 20; i++) state.revealedClozes[`${qId}-${i}`] = true; renderAll(); }
+    function hideAllClozesForQ(qId) { for (let i = 0; i < 20; i++) delete state.revealedClozes[`${qId}-${i}`]; renderAll(); }
 
-    function hideCard(qId) {
-      delete state.revealedCards[qId];
-      renderAll();
-    }
-
-    function toggleClozeChip(uniqueKey) {
-      if (state.revealedClozes[uniqueKey]) {
-        delete state.revealedClozes[uniqueKey];
-      } else {
-        state.revealedClozes[uniqueKey] = true;
-      }
-      renderAll();
-    }
-
-    function revealAllClozesForQ(qId) {
-      for (let i = 0; i < 20; i++) {
-        state.revealedClozes[`${qId}-${i}`] = true;
-      }
-      renderAll();
-    }
-
-    function hideAllClozesForQ(qId) {
-      for (let i = 0; i < 20; i++) {
-        delete state.revealedClozes[`${qId}-${i}`];
-      }
-      renderAll();
-    }
-
-    // 自我評量並儲存進度
-    function rateQuestion(qId, level, autoAdvance) {
+    function rateQuestion(qId, level) {
       state.ratings[qId] = level;
       saveProgress();
-      updateStatsDisplay();
-      renderNavGrid();
-
-      const msgMap = {
-        mastered: '已標記「✅ 完全背出」',
-        partial: '已標記「⚠️ 漏掉部分」（已加入待加強）',
-        wrong: '已標記「❌ 不熟」（已加入錯題集訓）'
-      };
-      showToast(msgMap[level]);
-
-      if (autoAdvance && state.viewMode === 'single') {
-        if (state.currentIndex < state.deck.length - 1) {
-          state.currentIndex++;
-          renderAll();
-        } else {
-          renderAll();
-          openSummaryModal();
-        }
-      } else {
-        renderAll();
-      }
+      renderAll();
+      showToast(level === 'mastered' ? '已標記「✅ 完全背出」' : (level === 'partial' ? '已標記「⚠️ 漏掉部分」' : '已標記「❌ 不熟加練」'));
     }
 
-    // 星號快速加入/移出錯題集訓
     function toggleStarWrong(qId) {
       const cur = state.ratings[qId];
       if (cur === 'wrong' || cur === 'partial') {
@@ -1389,28 +946,6 @@
       renderAll();
     }
 
-    // 上一題 / 下一題
-    function prevCard() {
-      if (state.currentIndex > 0) {
-        state.currentIndex--;
-        renderAll();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-    }
-
-    function nextCard() {
-      if (state.currentIndex < state.deck.length - 1) {
-        state.currentIndex++;
-        renderAll();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      } else {
-        openSummaryModal();
-      }
-    }
-
-    // =========================================================================
-    // 學習統計與錯題集訓彈窗
-    // =========================================================================
     function openSummaryModal() {
       let mastered = 0, partial = 0, wrong = 0;
       QA_BANK.forEach(q => {
@@ -1419,28 +954,24 @@
         else if (r === 'partial') partial++;
         else if (r === 'wrong') wrong++;
       });
-      const unrated = QA_BANK.length - mastered - partial - wrong;
-
       document.getElementById('modal-mastered').textContent = `${mastered} 題`;
       document.getElementById('modal-partial').textContent = `${partial} 題`;
       document.getElementById('modal-wrong').textContent = `${wrong} 題`;
-      document.getElementById('modal-unrated').textContent = `${unrated} 題`;
-
+      document.getElementById('modal-unrated').textContent = `${QA_BANK.length - mastered - partial - wrong} 題`;
       document.getElementById('summary-modal').classList.remove('hidden');
     }
 
-    function closeSummaryModal() {
-      document.getElementById('summary-modal').classList.add('hidden');
-    }
+    function closeSummaryModal() { document.getElementById('summary-modal').classList.add('hidden'); }
 
     function startWrongDrillFromModal() {
       const wrongPool = getWrongPool();
       if (wrongPool.length === 0) {
-        showToast('目前沒有不熟或漏掉的題目，繼續保持！');
+        showToast('目前沒有不熟或漏掉的題目！');
         closeSummaryModal();
         return;
       }
       closeSummaryModal();
+      state.studyMode = 'flashcard';
       state.filter = 'wrong';
       state.drawCount = 'all';
       updateHeaderUI();
@@ -1454,47 +985,37 @@
       state.revealedClozes = {};
       saveProgress();
       closeSummaryModal();
-      if (state.filter === 'wrong') {
-        state.filter = 'all';
-      }
+      if (state.filter === 'wrong') state.filter = 'all';
       updateHeaderUI();
       buildDeck(false);
-      showToast('已清除所有學習紀錄，重新開始！');
+      showToast('已清除所有學習紀錄！');
     }
 
-    // 分享同袍
     function shareApp() {
       const url = window.location.href;
-      const shareText = `陸軍步兵訓練指揮部 士官長正規班「兵科準則問答題（50題）」線上刷題系統（支援翻卡自評、關鍵字挖空與錯題集訓）：\n${url}`;
-      try {
-        const tempInput = document.createElement('textarea');
-        tempInput.value = shareText;
-        tempInput.style.position = 'fixed';
-        tempInput.style.opacity = '0';
-        document.body.appendChild(tempInput);
-        tempInput.select();
-        document.execCommand('copy');
-        document.body.removeChild(tempInput);
-        showToast('已複製網址，可直接貼上 LINE 群組分享！');
-      } catch (err) {
-        showToast('請直接複製瀏覽器上方網址分享給同袍！');
-      }
+      const shareText = `陸軍步兵訓練指揮部 士官長正規班「兵科準則問答題（50題）」線上刷題系統（含題庫總覽與武器統整重點）：\n${url}`;
+      const ta = document.createElement('textarea');
+      ta.value = shareText;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('已複製網址，可直接貼上 LINE 群組分享！');
     }
 
-    // 輕量提示框
     let toastTimeout = null;
     function showToast(msg) {
       const box = document.getElementById('toast-box');
-      const text = document.getElementById('toast-message');
-      text.textContent = msg;
+      document.getElementById('toast-message').textContent = msg;
       box.classList.remove('opacity-0', 'translate-y-3');
       box.classList.add('opacity-100', 'translate-y-0');
-
       if (toastTimeout) clearTimeout(toastTimeout);
       toastTimeout = setTimeout(() => {
         box.classList.remove('opacity-100', 'translate-y-0');
         box.classList.add('opacity-0', 'translate-y-3');
-      }, 2600);
+      }, 2400);
     }
   </script>
 </body>
